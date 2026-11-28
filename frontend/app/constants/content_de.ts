@@ -1,4 +1,4 @@
-import { type ContentType } from "./content_en";
+import { content_en, type ContentType } from "./content_en";
 import logo from "../assets/images/logo.svg";
 import pages_homepage_intro from "../assets/images/homepage/intro/trading.png";
 import tradingIntroImage from "../assets/images/tradingpage/intro.png";
@@ -4047,6 +4047,11 @@ export const content_de: ContentType = {
         },
       },
     },
+    wallets: content_en.pages.wallets,
+    trades: content_en.pages.trades,
+    depositHistory: content_en.pages.depositHistory,
+    withdrawalHistory: content_en.pages.withdrawalHistory,
+    statement: content_en.pages.statement,
     notFound: {
       meta: {
         title: "Seite nicht gefunden - Finorbis",

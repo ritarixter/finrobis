@@ -9,6 +9,7 @@ export interface TabItem {
 }
 
 export interface TabsProps {
+  id?: string;
   items: TabItem[];
   value?: string;
   defaultValue?: string;
@@ -20,6 +21,7 @@ export interface TabsProps {
 }
 
 export function Tabs({
+  id: providedId,
   items,
   value,
   defaultValue,
@@ -29,7 +31,8 @@ export function Tabs({
   ariaLabel = "Tabs",
   className = "",
 }: TabsProps) {
-  const id = useId();
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
   const firstEnabled = items.find((item) => !item.disabled)?.value ?? "";
   const [internalValue, setInternalValue] = useState(defaultValue ?? firstEnabled);
   const selectedValue = value ?? internalValue;

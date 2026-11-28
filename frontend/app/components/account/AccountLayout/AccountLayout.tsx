@@ -172,11 +172,14 @@ function AccountSidebar() {
   const { collapsed, closeSidebar } = useAccountLayout();
   const location = useLocation();
   const navigate = useNavigate();
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
-    Payments: true,
-    History: false,
-    "Account Settings": false,
-  }));
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const openByDefault = location.pathname !== "/account/trades";
+    return {
+      Payments: openByDefault,
+      History: openByDefault,
+      "Account Settings": openByDefault,
+    };
+  });
 
   const isActive = useCallback(
     (path: string) =>
@@ -268,6 +271,7 @@ export interface AccountPageProps {
   title: string;
   children: ReactNode;
   showBack?: boolean;
+  backLabel?: string;
   backTo?: string;
   onBack?: () => void;
   actions?: ReactNode;
@@ -280,6 +284,7 @@ export function AccountPage({
   title,
   children,
   showBack = false,
+  backLabel = "Back",
   backTo,
   onBack,
   actions,
@@ -339,7 +344,7 @@ export function AccountPage({
 
       <main className={styles.main}>
         {showBack || actions ? (
-          <AccountActionBar showBack={showBack} onBack={handleBack}>
+          <AccountActionBar showBack={showBack} backLabel={backLabel} onBack={handleBack}>
             {actions}
           </AccountActionBar>
         ) : null}
@@ -353,11 +358,17 @@ export function AccountPage({
 
 export interface AccountActionBarProps {
   showBack?: boolean;
+  backLabel?: string;
   onBack?: () => void;
   children?: ReactNode;
 }
 
-export function AccountActionBar({ showBack = false, onBack, children }: AccountActionBarProps) {
+export function AccountActionBar({
+  showBack = false,
+  backLabel = "Back",
+  onBack,
+  children,
+}: AccountActionBarProps) {
   return (
     <div className={styles.actionBar}>
       <div>
@@ -368,7 +379,7 @@ export function AccountActionBar({ showBack = false, onBack, children }: Account
             leadingIcon={<Icon name="arrow-right" size={14} className={styles.backIcon} />}
             onClick={onBack}
           >
-            Back
+            {backLabel}
           </Button>
         ) : null}
       </div>
