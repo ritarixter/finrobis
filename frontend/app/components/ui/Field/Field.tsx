@@ -70,6 +70,7 @@ export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   leadingIcon?: IconName;
   trailingContent?: ReactNode;
   fieldClassName?: string;
+  sizeVariant?: "standard" | "large" | "compact";
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function InputField(
@@ -82,6 +83,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
     leadingIcon,
     trailingContent,
     fieldClassName,
+    sizeVariant = "standard",
     className = "",
     required,
     disabled,
@@ -102,7 +104,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
       helperText={helperText}
       error={error}
       action={action}
-      className={fieldClassName}
+      className={`${fieldClassName ?? ""} ${sizeVariant === "large" ? styles.largeField : ""} ${sizeVariant === "compact" ? styles.compactField : ""}`}
     >
       <div className={styles.control}>
         {leadingIcon ? <Icon name={leadingIcon} size={15} className={styles.leadingIcon} /> : null}
@@ -137,6 +139,7 @@ export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement
   options: SelectOption[];
   placeholder?: string;
   fieldClassName?: string;
+  sizeVariant?: "standard" | "compact";
 }
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
@@ -149,6 +152,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
     options,
     placeholder,
     fieldClassName,
+    sizeVariant = "standard",
     className = "",
     required,
     ...props
@@ -167,7 +171,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
       helperText={helperText}
       error={error}
       action={action}
-      className={fieldClassName}
+      className={`${fieldClassName ?? ""} ${sizeVariant === "compact" ? styles.compactField : ""}`}
     >
       <div className={styles.control}>
         <select

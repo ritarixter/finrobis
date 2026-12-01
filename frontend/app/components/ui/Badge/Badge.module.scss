@@ -30,8 +30,7 @@
   color: var(--ui-text-secondary);
 }
 
-.pending,
-.verified {
+.pending {
   background: var(--ui-warning-surface);
   color: var(--ui-warning);
 }
@@ -58,5 +57,14 @@
 }
 
 .verified {
+  border-color: var(--ui-border);
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.available {
+  background: #2c3420;
   color: var(--ui-accent);
 }

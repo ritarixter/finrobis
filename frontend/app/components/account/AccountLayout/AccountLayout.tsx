@@ -24,6 +24,7 @@ import {
 } from "~/components/ui";
 
 import styles from "./AccountLayout.module.scss";
+import { useLang } from "~/hooks/useLang";
 
 const SIDEBAR_STORAGE_KEY = "finorbis-account-sidebar-collapsed";
 
@@ -79,7 +80,10 @@ const secondaryNavigation: NavigationItem[] = [
     label: "Account Settings",
     to: "/account/settings",
     icon: "settings",
-    children: [{ label: "Your Accounts", to: "/account/settings/accounts" }],
+    children: [
+      { label: "Settings", to: "/account/settings" },
+      { label: "Your Accounts", to: "/account/settings/accounts" },
+    ],
   },
   { label: "Profile", to: "/account/profile", icon: "profile" },
   { label: "Support", to: "/account/support", icon: "support" },
@@ -169,7 +173,7 @@ function useAccountLayout() {
 }
 
 function AccountSidebar() {
-  const { collapsed, closeSidebar } = useAccountLayout();
+  const { collapsed, toggleSidebar, closeSidebar } = useAccountLayout();
   const location = useLocation();
   const navigate = useNavigate();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
@@ -198,7 +202,7 @@ function AccountSidebar() {
     items.map((item) => {
       const hasChildren = Boolean(item.children?.length);
       const hasActiveChild = Boolean(
-        item.children?.some((child) => location.pathname.startsWith(child.to))
+        item.children?.some((child) => location.pathname === child.to)
       );
       const groupOpen = Boolean(openGroups[item.label]) || hasActiveChild;
       const itemActive = isActive(item.to);
@@ -208,20 +212,21 @@ function AccountSidebar() {
           <NavigationButton
             icon={item.icon}
             label={<span className={styles.navText}>{item.label}</span>}
+            to={!hasChildren ? item.to : undefined}
             active={itemActive}
             expanded={!collapsed && hasChildren ? groupOpen : undefined}
             className={styles.navItem}
             title={collapsed ? item.label : undefined}
-            onClick={() => {
-              if (hasChildren && !collapsed) {
-                setOpenGroups((currentGroups) => ({
-                  ...currentGroups,
-                  [item.label]: !currentGroups[item.label],
-                }));
+            onClick={hasChildren ? () => {
+              setOpenGroups((currentGroups) => ({
+                ...currentGroups,
+                [item.label]: collapsed ? true : !currentGroups[item.label],
+              }));
+              if (collapsed) {
+                toggleSidebar();
                 return;
               }
-              goTo(item.to);
-            }}
+            } : undefined}
           />
           {hasChildren ? (
             <div
@@ -231,15 +236,14 @@ function AccountSidebar() {
               <ul>
                 {item.children?.map((child) => (
                   <li key={child.to}>
-                    <button
-                      type="button"
-                      className={`${styles.submenuItem} ${isActive(child.to) ? styles.submenuItemActive : ""}`}
+                    <Link
+                      to={child.to}
+                      className={`${styles.submenuItem} ${location.pathname === child.to ? styles.submenuItemActive : ""}`}
                       tabIndex={groupOpen && !collapsed ? 0 : -1}
-                      aria-current={isActive(child.to) ? "page" : undefined}
-                      onClick={() => goTo(child.to)}
+                      aria-current={location.pathname === child.to ? "page" : undefined}
                     >
                       {child.label}
-                    </button>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -288,6 +292,7 @@ export function AccountPage({
   sessionLabel = "Session ends in 29:25",
 }: AccountPageProps) {
   const { collapsed, toggleSidebar } = useAccountLayout();
+  const { lang, setLang, content } = useLang();
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -321,10 +326,20 @@ export function AccountPage({
             {sessionLabel}
           </span>
           <div className={styles.languages} aria-label="Language">
-            <Button appearance="filled" size="xs" active>
+            <Button
+              appearance={lang === "en" ? "filled" : "ghost"}
+              size="xs"
+              active={lang === "en"}
+              onClick={() => setLang("en")}
+            >
               EN
             </Button>
-            <Button appearance="ghost" size="xs">
+            <Button
+              appearance={lang === "de" ? "filled" : "ghost"}
+              size="xs"
+              active={lang === "de"}
+              onClick={() => setLang("de")}
+            >
               DE
             </Button>
           </div>
@@ -339,7 +354,7 @@ export function AccountPage({
 
       <main className={styles.main}>
         {showBack || actions ? (
-          <AccountActionBar showBack={showBack} onBack={handleBack}>
+          <AccountActionBar showBack={showBack} onBack={handleBack} backLabel={content.common.back}>
             {actions}
           </AccountActionBar>
         ) : null}
@@ -354,21 +369,22 @@ export function AccountPage({
 export interface AccountActionBarProps {
   showBack?: boolean;
   onBack?: () => void;
+  backLabel: string;
   children?: ReactNode;
 }
 
-export function AccountActionBar({ showBack = false, onBack, children }: AccountActionBarProps) {
+export function AccountActionBar({ showBack = false, onBack, backLabel, children }: AccountActionBarProps) {
   return (
     <div className={styles.actionBar}>
       <div>
         {showBack ? (
           <Button
-            appearance="secondary"
+            appearance="back"
             size="sm"
-            leadingIcon={<Icon name="arrow-right" size={14} className={styles.backIcon} />}
+            leadingIcon={<Icon name="back-chevron" size={16} className={styles.backIcon} />}
             onClick={onBack}
           >
-            Back
+            {backLabel}
           </Button>
         ) : null}
       </div>

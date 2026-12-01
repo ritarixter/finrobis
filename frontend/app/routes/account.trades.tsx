@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { TradesPage } from "~/pages/TradesPage/TradesPage";
 
-export default function TradesPage() {
-  return (
-    <AccountPage title="Trades">
-      <h1>Trades</h1>
-    </AccountPage>
-  );
+export default function TradesRoute() {
+  return <TradesPage />;
 }

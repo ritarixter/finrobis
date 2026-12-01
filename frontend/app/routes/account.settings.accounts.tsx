@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { YourAccountsPage } from "~/pages/YourAccountsPage/YourAccountsPage";
 
-export default function YourAccountsPage() {
-  return (
-    <AccountPage title="Your Accounts" showBack backTo="/account/settings">
-      <h1>Your Accounts</h1>
-    </AccountPage>
-  );
+export default function YourAccountsRoute() {
+  return <YourAccountsPage />;
 }

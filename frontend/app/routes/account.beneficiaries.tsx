@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { BeneficiariesPage } from "~/pages/BeneficiariesPage/BeneficiariesPage";
 
-export default function BeneficiariesPage() {
-  return (
-    <AccountPage title="Beneficiaries">
-      <h1>Beneficiaries</h1>
-    </AccountPage>
-  );
+export default function BeneficiariesRoute() {
+  return <BeneficiariesPage />;
 }

@@ -1,0 +1,374 @@
+.tradesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tradeCard,
+.balanceCard {
+  min-width: 0;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #1c1c1c;
+}
+
+.tradeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.balanceCard {
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  min-height: 24px;
+  padding: 2px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardHeader h1,
+.cardHeader h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.exchangeForm {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.marketInfo {
+  display: grid;
+  gap: 4px;
+  color: #b3b3b3;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.marketInfo p {
+  margin: 0;
+}
+
+.marketInfo strong {
+  color: #fff;
+  font-weight: 500;
+}
+
+.amountField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: 12px;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  background: #232323;
+}
+
+.amountFieldHeader {
+  display: flex;
+  min-height: 27px;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.amountFieldHeader label {
+  color: #b3b3b3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.amountValueRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 267px);
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.amountInputField {
+  min-width: 0;
+  gap: 0;
+}
+
+.currencyField {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+
+.amountInput {
+  min-height: 37px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.amountInput[type="number"] {
+  appearance: textfield;
+}
+
+.amountInput[type="number"]::-webkit-inner-spin-button,
+.amountInput[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.maxButton {
+  min-height: 24px;
+  padding-inline: 4px;
+  color: var(--ui-accent);
+  font-size: 10px;
+}
+
+.currencyField {
+  gap: 0;
+}
+
+.currencySelect {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 36px 0 12px;
+  border-color: #383838;
+  border-radius: 8px;
+  background: #1c1c1c;
+  font-size: 13px;
+}
+
+.swapRow {
+  display: flex;
+  height: 36px;
+  justify-content: center;
+}
+
+.tradeCard .swapRow .swapButton {
+  width: 36px;
+  height: 36px;
+  border-color: #383838;
+  background: #1c1c1c;
+}
+
+.swapButton > span {
+  transform: rotate(90deg);
+}
+
+.tradeButtonRow {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1px;
+}
+
+.quoteCard {
+  padding: 10px 10px 8px;
+  border: 1px solid #34392c;
+  border-radius: 8px;
+  background: #202218;
+}
+
+.quoteHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+
+.quoteHeader h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.quoteHeader > span {
+  color: var(--ui-accent);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.quoteDetails {
+  margin: 0;
+}
+
+.quoteDetails > div {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid #34392c;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.quoteDetails dt {
+  color: #b3b3b3;
+}
+
+.quoteDetails dd {
+  margin: 0;
+  color: #fff;
+  text-align: right;
+}
+
+.quoteActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.quoteAction {
+  min-height: 40px;
+  padding-inline: 18px;
+  font-size: 12px;
+}
+
+.balanceCard .cardHeader {
+  min-height: 52px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #262626;
+}
+
+.balanceCard .cardHeader h2 {
+  font-size: 14px;
+}
+
+.balanceTabs {
+  padding: 2px;
+  border: 1px solid #383838;
+  border-radius: 999px;
+}
+
+.balanceTabs :global([role="tab"]) {
+  min-width: 38px;
+  min-height: 26px;
+  padding-inline: 10px;
+  font-size: 10px;
+}
+
+.balanceTabs :global([role="tab"][aria-selected="true"]) {
+  background: #303625;
+}
+
+.balanceTableScroller {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.balanceTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ui-text);
+  font-size: 11px;
+  text-align: left;
+}
+
+.balanceTable th {
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid #262626;
+  color: #8f8f8f;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.balanceTable td {
+  height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid #262626;
+  white-space: nowrap;
+}
+
+.balanceTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.balanceTable th:last-child,
+.balanceTable td:last-child {
+  width: 42%;
+  text-align: right;
+}
+
+.currencyName {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.currencyIconShell,
+.fiatCurrencyIcon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #6e757c;
+  border-radius: 50%;
+  background: #f8f9fa;
+}
+
+.currencyIconShell img {
+  display: block;
+}
+
+.fiatCurrencyIcon {
+  color: #52655b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+  .tradesGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tradeCard {
+    padding: 10px;
+  }
+
+  .balanceCard .cardHeader {
+    padding-inline: 12px;
+  }
+
+  .amountField {
+    padding: 10px;
+  }
+
+  .amountValueRow {
+    grid-template-columns: minmax(0, 1fr) minmax(104px, 38%);
+  }
+
+  .amountInput {
+    font-size: 18px;
+  }
+
+  .quoteDetails > div {
+    gap: 8px;
+    font-size: 9px;
+  }
+}

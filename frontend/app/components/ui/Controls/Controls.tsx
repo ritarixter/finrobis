@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import { Link } from "react-router";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Controls.module.scss";
 
@@ -6,6 +7,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   icon: IconName;
   label: string;
   size?: "sm" | "md" | "lg";
+  shape?: "circle" | "rounded";
   iconSize?: number | string;
   tone?: "default" | "danger";
   active?: boolean;
@@ -15,6 +17,7 @@ export function IconButton({
   icon,
   label,
   size = "md",
+  shape = "circle",
   iconSize,
   tone = "default",
   active = false,
@@ -26,7 +29,7 @@ export function IconButton({
     <button
       {...props}
       type={type}
-      className={`${styles.iconButton} ${styles[size]} ${styles[tone]} ${active ? styles.active : ""} ${className}`}
+      className={`${styles.iconButton} ${styles[size]} ${styles[tone]} ${shape === "rounded" ? styles.rounded : ""} ${active ? styles.active : ""} ${className}`}
       aria-label={label}
       aria-pressed={active || undefined}
     >
@@ -38,6 +41,7 @@ export function IconButton({
 export interface NavigationButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: IconName;
   label: ReactNode;
+  to?: string;
   active?: boolean;
   expanded?: boolean;
   badge?: ReactNode;
@@ -46,6 +50,7 @@ export interface NavigationButtonProps extends ButtonHTMLAttributes<HTMLButtonEl
 export function NavigationButton({
   icon,
   label,
+  to,
   active = false,
   expanded,
   badge,
@@ -53,6 +58,32 @@ export function NavigationButton({
   type = "button",
   ...props
 }: NavigationButtonProps) {
+  const content = (
+    <>
+      <Icon name={icon} size={16} />
+      <span className={styles.navigationLabel}>{label}</span>
+      {badge ? <span className={styles.navigationBadge}>{badge}</span> : null}
+      {expanded !== undefined ? (
+        <Icon name={expanded ? "chevron-up" : "chevron-down"} size={14} />
+      ) : null}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        title={props.title}
+        tabIndex={props.tabIndex}
+        className={`${styles.navigationButton} ${active ? styles.active : ""} ${className}`}
+        aria-current={active ? "page" : undefined}
+        aria-expanded={expanded}
+      >
+        {content}
+      </Link>
+    );
+  }
+
   return (
     <button
       {...props}
@@ -61,12 +92,7 @@ export function NavigationButton({
       aria-current={active ? "page" : undefined}
       aria-expanded={expanded}
     >
-      <Icon name={icon} size={16} />
-      <span className={styles.navigationLabel}>{label}</span>
-      {badge ? <span className={styles.navigationBadge}>{badge}</span> : null}
-      {expanded !== undefined ? (
-        <Icon name={expanded ? "chevron-up" : "chevron-down"} size={14} />
-      ) : null}
+      {content}
     </button>
   );
 }
@@ -74,7 +100,9 @@ export function NavigationButton({
 export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   icon?: IconName;
+  iconSize?: number | string;
   active?: boolean;
+  size?: "sm" | "md";
   appearance?: "tab" | "outline" | "primary";
   trailingArrow?: boolean;
 }
@@ -82,7 +110,9 @@ export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 export function ActionButton({
   children,
   icon,
+  iconSize = 14,
   active = false,
+  size = "md",
   appearance = "outline",
   trailingArrow = false,
   className = "",
@@ -93,10 +123,10 @@ export function ActionButton({
     <button
       {...props}
       type={type}
-      className={`${styles.actionButton} ${styles[appearance]} ${active ? styles.active : ""} ${className}`}
+      className={`${styles.actionButton} ${styles[appearance]} ${size === "sm" ? styles.actionSmall : ""} ${active ? styles.active : ""} ${className}`}
       aria-pressed={active || undefined}
     >
-      {icon ? <Icon name={icon} size={14} /> : null}
+      {icon ? <Icon name={icon} size={iconSize} /> : null}
       <span>{children}</span>
       {trailingArrow ? <Icon name="arrow-right" size={14} /> : null}
     </button>

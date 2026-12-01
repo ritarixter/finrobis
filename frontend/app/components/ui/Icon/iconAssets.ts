@@ -1,4 +1,5 @@
 import arrowRight from "~/assets/ui-icons/arrow-right.svg";
+import backChevron from "~/assets/ui-icons/back-chevron.svg";
 import bell from "~/assets/ui-icons/bell.svg";
 import calendar from "~/assets/ui-icons/calendar.svg";
 import chevronDown from "~/assets/ui-icons/chevron-down.svg";
@@ -22,6 +23,8 @@ import settings from "~/assets/ui-icons/settings.svg";
 import support from "~/assets/ui-icons/support.svg";
 import swap from "~/assets/ui-icons/swap.svg";
 import trades from "~/assets/ui-icons/trades.svg";
+import tradeArrow from "~/assets/ui-icons/trade-arrow.svg";
+import tradeExchange from "~/assets/ui-icons/trade-exchange.svg";
 import trash from "~/assets/ui-icons/trash.svg";
 import upload from "~/assets/ui-icons/upload.svg";
 import users from "~/assets/ui-icons/users.svg";
@@ -29,6 +32,7 @@ import wallet from "~/assets/ui-icons/wallet.svg";
 
 export const iconAssets = {
   "arrow-right": arrowRight,
+  "back-chevron": backChevron,
   bell,
   calendar,
   "chevron-down": chevronDown,
@@ -52,6 +56,8 @@ export const iconAssets = {
   support,
   swap,
   trades,
+  "trade-arrow": tradeArrow,
+  "trade-exchange": tradeExchange,
   trash,
   upload,
   users,

@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { PaymentsDepositPage } from "~/pages/PaymentsDepositPage/PaymentsDepositPage";
 
 export default function DepositPage() {
-  return (
-    <AccountPage title="Deposit" showBack backTo="/account/payments">
-      <h1>Deposit</h1>
-    </AccountPage>
-  );
+  return <PaymentsDepositPage />;
 }

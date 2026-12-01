@@ -5,6 +5,43 @@
   gap: 6px;
 }
 
+.largeField {
+  gap: 8px;
+}
+
+.largeField .label {
+  font-size: 13px;
+}
+
+.largeField .input {
+  min-height: 42px;
+  background: #232323;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.compactField {
+  gap: 4px;
+}
+
+.compactField .label {
+  font-size: 10px;
+}
+
+.compactField .input {
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: 11px;
+}
+
+.compactField .select {
+  padding-right: 30px;
+}
+
+.compactField .selectIcon {
+  right: 9px;
+}
+
 .labelRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -172,6 +209,11 @@
   .input {
     min-height: 44px;
     font-size: 14px;
+  }
+
+  .compactField .input {
+    min-height: 42px;
+    font-size: 13px;
   }
 }
 

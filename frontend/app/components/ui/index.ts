@@ -5,6 +5,8 @@ export {
   type ButtonProps,
   type ButtonSize,
 } from "./Button/Button";
+export { TradeButton, type TradeButtonProps, type TradeButtonVariant } from "./TradeButton/TradeButton";
+export { SaveButton, type SaveButtonProps } from "./SaveButton/SaveButton";
 export { Icon, type IconProps } from "./Icon/Icon";
 export { iconAssets, type IconName } from "./Icon/iconAssets";
 export {

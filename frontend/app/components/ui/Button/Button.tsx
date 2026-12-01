@@ -7,7 +7,7 @@ export enum ThemeButton {
   ALPHAMARK = "alphamark",
 }
 
-export type ButtonAppearance = "primary" | "secondary" | "ghost" | "filled" | "danger";
+export type ButtonAppearance = "primary" | "secondary" | "ghost" | "filled" | "danger" | "max" | "back" | "save";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
