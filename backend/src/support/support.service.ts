@@ -1,0 +1,299 @@
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { Pool, PoolClient } from 'pg';
+import type { Session } from '../auth/auth.service.js';
+import { digestToken } from '../auth/crypto.js';
+import { POSTGRES_POOL } from '../infrastructure.js';
+import { OperationsService } from '../operations/operations.service.js';
+
+export const categories = ['account', 'payments', 'trading', 'other'] as const;
+export const queues = ['support', 'operations', 'compliance', 'finance'] as const;
+export const statuses = ['open', 'awaiting_customer', 'awaiting_staff', 'escalated', 'resolved', 'closed'] as const;
+
+type Category = (typeof categories)[number];
+type Queue = (typeof queues)[number];
+type Status = (typeof statuses)[number];
+
+export type SupportCommand =
+  | { kind: 'created'; category: Category; subject: string; body: string; operationId?: string }
+  | { kind: 'operation_linked'; ticketId: string; operationId: string; body: string }
+  | { kind: 'reply' | 'note'; ticketId: string; body: string }
+  | { kind: 'status'; ticketId: string; body: string; status: Status; version: number }
+  | { kind: 'escalated'; ticketId: string; body: string; queue: Queue; version: number };
+
+interface Ticket {
+  id: string;
+  clientId: string;
+  category: Category;
+  subject: string;
+  status: Status;
+  queue: Queue;
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+  customerUpdatedAt: Date;
+  operationId: string | null;
+}
+
+interface Scope {
+  customer: boolean;
+  queues: Queue[];
+  canViewOperation: boolean;
+}
+
+interface Receipt {
+  ticketId: string;
+  activityId: string;
+}
+
+const ticketFields = `id, client_id AS "clientId", category, subject, status, queue, version,
+  created_at AS "createdAt", updated_at AS "updatedAt", customer_updated_at AS "customerUpdatedAt", operation_id AS "operationId"`;
+
+const transitions: Record<Status, readonly Status[]> = {
+  open: ['awaiting_customer', 'awaiting_staff', 'resolved'],
+  awaiting_customer: ['awaiting_staff', 'resolved'],
+  awaiting_staff: ['awaiting_customer', 'resolved'],
+  escalated: ['awaiting_customer', 'awaiting_staff', 'resolved'],
+  resolved: ['open', 'closed'],
+  closed: [],
+};
+
+function visibleTicket(ticket: Ticket, customer: boolean) {
+  const { queue, version, customerUpdatedAt, operationId: _operationId, ...visible } = ticket;
+  return customer ? { ...visible, updatedAt: customerUpdatedAt } : { ...visible, queue, version };
+}
+
+@Injectable()
+export class SupportService {
+  constructor(
+    @Inject(POSTGRES_POOL) private readonly postgres: Pool,
+    @Inject(OperationsService) private readonly operations: OperationsService,
+  ) {}
+
+  private async scope(db: Pool | PoolClient, session: Session, clientId: string, lock = false): Promise<Scope> {
+    if (session.audience === 'customer') {
+      const link = await db.query(
+        `SELECT id FROM client_identity.memberships
+         WHERE client_id = $1 AND user_id = $2 AND ended_at IS NULL${lock ? ' FOR SHARE' : ''}`,
+        [clientId, session.userId],
+      );
+      if (!link.rowCount) throw new ForbiddenException();
+      return { customer: true, queues: [], canViewOperation: true };
+    }
+
+    const result = await db.query<{ permission: string }>(
+      `SELECT p.permission FROM auth.staff_profile_grants AS g
+       JOIN auth.staff_profile_permissions AS p ON p.profile_code = g.profile_code
+       WHERE g.client_id = $1 AND g.user_id = $2 AND g.revoked_at IS NULL
+         AND (p.permission LIKE 'support.queue.%' OR p.permission = 'operation.reference.read')${lock ? ' FOR SHARE OF g' : ''}`,
+      [clientId, session.userId],
+    );
+    const assigned = queues.filter((queue) => result.rows.some((row) => row.permission === `support.queue.${queue}`));
+    if (!assigned.length) throw new ForbiddenException();
+    return {
+      customer: false, queues: assigned,
+      canViewOperation: result.rows.some(({ permission }) => permission === 'operation.reference.read'),
+    };
+  }
+
+  private async ticket(db: Pool | PoolClient, clientId: string, ticketId: string, scope: Scope, lock = false): Promise<Ticket> {
+    const { rows: [ticket] } = await db.query<Ticket>(
+      `SELECT ${ticketFields} FROM support.tickets
+       WHERE client_id = $1 AND id = $2 AND ($3 OR queue = ANY($4::text[]))${lock ? ' FOR UPDATE' : ''}`,
+      [clientId, ticketId, scope.customer || scope.queues.includes('support'), scope.queues],
+    );
+    if (!ticket) throw new NotFoundException('Ticket not found');
+    return ticket;
+  }
+
+  async list(session: Session, clientId: string, status?: Status, queue?: Queue, after?: string) {
+    const scope = await this.scope(this.postgres, session, clientId);
+    if (scope.customer && queue) throw new ForbiddenException();
+    const { rows } = await this.postgres.query<Ticket>(
+      `SELECT ${ticketFields} FROM support.tickets
+       WHERE client_id = $1 AND ($2 OR queue = ANY($3::text[]))
+         AND ($4::text IS NULL OR status = $4)
+         AND ($5::text IS NULL OR queue = $5)
+         AND ($6::uuid IS NULL OR (created_at, id) > (
+           SELECT created_at, id FROM support.tickets WHERE client_id = $1 AND id = $6
+             AND ($2 OR queue = ANY($3::text[]))
+         ))
+       ORDER BY created_at, id LIMIT 51`,
+      [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after],
+    );
+    return {
+      tickets: rows.slice(0, 50).map((row) => visibleTicket(row, scope.customer)),
+      nextCursor: rows.length > 50 ? rows[49]!.id : null,
+    };
+  }
+
+  async listQueue(session: Session, queue: Queue, status?: Status, after?: string) {
+    if (session.audience !== 'staff') throw new ForbiddenException();
+    const { rows: [page] } = await this.postgres.query<{ allowed: boolean; tickets: Ticket[] }>(
+      `WITH permitted AS MATERIALIZED (
+         SELECT DISTINCT g.client_id FROM auth.staff_profile_grants AS g
+         JOIN auth.staff_profile_permissions AS p ON p.profile_code = g.profile_code
+         WHERE g.user_id = $1 AND g.revoked_at IS NULL AND p.permission = $2
+       ), scoped AS NOT MATERIALIZED (
+         SELECT ${ticketFields} FROM support.tickets
+         WHERE queue = $3 AND client_id IN (SELECT client_id FROM permitted)
+       ), selected AS (
+         SELECT * FROM scoped
+         WHERE ($4::text IS NULL OR status = $4)
+           AND ($5::uuid IS NULL OR ("createdAt", id) > (SELECT "createdAt", id FROM scoped WHERE id = $5))
+         ORDER BY "createdAt", id LIMIT 51
+       )
+       SELECT EXISTS (SELECT 1 FROM permitted) AS allowed,
+         COALESCE((SELECT json_agg(selected ORDER BY "createdAt", id) FROM selected), '[]') AS tickets`,
+      [session.userId, `support.queue.${queue}`, queue, status, after],
+    );
+    if (!page?.allowed) throw new ForbiddenException();
+    return {
+      tickets: page.tickets.slice(0, 50).map((ticket) => visibleTicket(ticket, false)),
+      nextCursor: page.tickets.length > 50 ? page.tickets[49]!.id : null,
+    };
+  }
+
+  async view(session: Session, clientId: string, ticketId: string, after?: string) {
+    const scope = await this.scope(this.postgres, session, clientId);
+    const ticket = await this.ticket(this.postgres, clientId, ticketId, scope);
+    const operation = scope.canViewOperation && ticket.operationId
+      ? await this.operations.findForClient(clientId, ticket.operationId)
+      : null;
+    const { rows } = await this.postgres.query<{
+      id: string; audience: 'customer' | 'staff'; actorId: string; kind: string;
+      body: string; detail: unknown; createdAt: Date; noteQueue: Queue | null;
+    }>(
+      `WITH visible AS NOT MATERIALIZED (
+         SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue",
+                created_at AS "createdAt"
+         FROM support.activity WHERE ticket_id = $1 AND (
+           ($2 AND kind IN ('created', 'reply')) OR
+           (NOT $2 AND (note_queue IS NULL OR note_queue = ANY($3::text[]))
+             AND (kind <> 'operation_linked' OR $5))
+         )
+       )
+       SELECT * FROM visible WHERE ($4::uuid IS NULL OR ("createdAt", id) > (
+         SELECT "createdAt", id FROM visible WHERE id = $4
+       )) ORDER BY "createdAt", id LIMIT 51`,
+      [ticketId, scope.customer, scope.queues, after, scope.canViewOperation],
+    );
+    const page = rows.slice(0, 50);
+    return {
+      ticket: { ...visibleTicket(ticket, scope.customer), ...(operation ? { operation } : {}) },
+      activity: scope.customer
+        ? page.map(({ id, audience, kind, body, createdAt }) => ({ id, audience, kind, body, createdAt }))
+        : page,
+      nextCursor: rows.length > 50 ? page[49]!.id : null,
+    };
+  }
+
+  async mutate(session: Session, clientId: string, key: string, command: SupportCommand): Promise<Receipt> {
+    const db = await this.postgres.connect();
+    let discardConnection = false;
+    try {
+      await db.query('BEGIN');
+      const scope = await this.scope(db, session, clientId, true);
+      const ticket = command.kind === 'created' ? null : await this.ticket(db, clientId, command.ticketId, scope, true);
+      if (!scope.customer && !scope.queues.includes('support') && !ticket) throw new ForbiddenException();
+      if (scope.customer && !['created', 'reply', 'operation_linked'].includes(command.kind)) throw new ForbiddenException();
+      if (command.kind === 'escalated' && !scope.queues.includes('support')) throw new ForbiddenException();
+      if ('operationId' in command && command.operationId && !scope.canViewOperation) throw new ForbiddenException();
+
+      await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+        JSON.stringify([clientId, session.userId, session.audience, key]),
+      ]);
+      const fingerprint = digestToken(JSON.stringify(command));
+      const { rows: [existing] } = await db.query<Receipt & { fingerprint: string }>(
+        `SELECT id AS "activityId", ticket_id AS "ticketId", fingerprint FROM support.activity
+         WHERE client_id = $1 AND actor_id = $2 AND audience = $3 AND request_key = $4`,
+        [clientId, session.userId, session.audience, key],
+      );
+      if (existing) {
+        if (existing.fingerprint !== fingerprint) throw new ConflictException('Idempotency key already used');
+        await db.query('COMMIT');
+        return { ticketId: existing.ticketId, activityId: existing.activityId };
+      }
+
+      const receipt = await this.apply(db, session, clientId, key, fingerprint, command, ticket, scope);
+      await db.query('COMMIT');
+      return receipt;
+    } catch (error) {
+      try {
+        await db.query('ROLLBACK');
+      } catch {
+        discardConnection = true;
+      }
+      throw error;
+    } finally {
+      db.release(discardConnection);
+    }
+  }
+
+  private async apply(
+    db: PoolClient, session: Session, clientId: string, key: string,
+    fingerprint: string, command: SupportCommand, ticket: Ticket | null, scope: Scope,
+  ): Promise<Receipt> {
+    let ticketId: string;
+    let noteQueue: Queue | null = null;
+    let detail: object | null = null;
+    const operationId = 'operationId' in command ? command.operationId : undefined;
+    if (operationId && !await this.operations.findForClient(clientId, operationId, db)) {
+      throw new NotFoundException('Operation not found');
+    }
+    if (command.kind === 'created') {
+      const result = await db.query<{ id: string }>(
+        'INSERT INTO support.tickets (client_id, category, subject, operation_id) VALUES ($1, $2, $3, $4) RETURNING id',
+        [clientId, command.category, command.subject, operationId],
+      );
+      ticketId = result.rows[0]!.id;
+    } else {
+      if (!ticket) throw new NotFoundException('Ticket not found');
+      ticketId = ticket.id;
+      if (ticket.status === 'closed' || (ticket.status === 'resolved' && command.kind !== 'status')) {
+        throw new ConflictException('Ticket must be open');
+      }
+
+      let newStatus: Status = ticket.status;
+      let newQueue = ticket.queue;
+      if (command.kind === 'status' || command.kind === 'escalated') {
+        if (ticket.version !== command.version) throw new ConflictException('Ticket version is stale');
+        if (command.kind === 'status') {
+          if (!transitions[ticket.status].includes(command.status)) throw new ConflictException('Invalid status transition');
+          newStatus = command.status;
+          detail = { previousStatus: ticket.status, status: newStatus };
+        } else {
+          if (ticket.queue === command.queue) throw new ConflictException('Ticket is already in that queue');
+          newQueue = command.queue;
+          newStatus = 'escalated';
+          detail = { previousQueue: ticket.queue, queue: newQueue, previousStatus: ticket.status, status: newStatus };
+        }
+      }
+      if (command.kind === 'reply' && scope.customer && ticket.status === 'awaiting_customer') {
+        newStatus = 'awaiting_staff';
+        detail = { previousStatus: ticket.status, status: newStatus };
+      }
+      if (command.kind === 'note') noteQueue = scope.queues.includes(ticket.queue) ? ticket.queue : 'support';
+      if (command.kind === 'operation_linked') {
+        if (ticket.operationId) throw new ConflictException('Ticket is already linked to an operation');
+        detail = { operationId: command.operationId };
+      }
+
+      await db.query(
+        `UPDATE support.tickets SET status = $2, queue = $3, updated_at = statement_timestamp(),
+           customer_updated_at = CASE WHEN $4 THEN statement_timestamp() ELSE customer_updated_at END,
+           operation_id = COALESCE($5::uuid, operation_id),
+           version = version + CASE WHEN status <> $2 OR queue <> $3 OR $5::uuid IS NOT NULL THEN 1 ELSE 0 END
+         WHERE id = $1`,
+        [ticketId, newStatus, newQueue,
+          command.kind === 'reply' || command.kind === 'operation_linked' || newStatus !== ticket.status, operationId],
+      );
+    }
+    const result = await db.query<{ id: string }>(
+      `INSERT INTO support.activity
+         (ticket_id, client_id, actor_id, audience, kind, body, note_queue, detail, request_key, fingerprint)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+      [ticketId, clientId, session.userId, session.audience, command.kind, command.body, noteQueue, detail, key, fingerprint],
+    );
+    return { ticketId, activityId: result.rows[0]!.id };
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@finrobis/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^26.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "start:dev": "npm run build && npm start",
+    "test": "npm run build && node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
+    "db:migrate": "node --env-file-if-exists=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up",
+    "test:identity:integration": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testMatch **/*.integration.js --runTestsByPath test/client-identity.integration.js",
+    "auth:provision:dev": "node --env-file-if-exists=.env dist/auth/provision-dev.js",
+    "test:auth:integration": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testMatch **/*.integration.js --runTestsByPath test/auth.integration.js",
+    "test:support:integration": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testMatch **/*.integration.js --runTestsByPath test/support.integration.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/swagger": "^12.1.3",
+    "helmet": "^8.1.0",
+    "ioredis": "^6.1.0",
+    "otpauth": "^9.6.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/redis-errors": "^1.2.3",
+    "jest": "^30.2.0",
+    "node-pg-migrate": "^9.0.0",
+    "supertest": "^7.1.4",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/test/**/*.test.js"
+    ],
+    "transform": {}
+  }
+}
