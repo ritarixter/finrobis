@@ -33,3 +33,11 @@ fixed default actions: each page must pass its own controls through `actions`.
 
 Do not mount `AccountLayout` in individual page files. It belongs to the parent
 `account` route so its sidebar state and transition survive route changes.
+
+## Legal documents
+
+`LegalDocumentPage` renders a legal document (heading, intro paragraphs and an
+accordion of sections) inside `AccountPage`. Pass its texts from
+`content_en.pages.accountTerms` / `accountPrivacy`; `defaultOpenIndex` opens a
+section initially (`-1` keeps all closed). Routes: `/account/terms`,
+`/account/privacy`, linked from the account footer.

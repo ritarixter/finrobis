@@ -21,7 +21,10 @@ type FieldChromeProps = {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  controlSize?: FieldControlSize;
 };
+
+export type FieldControlSize = "md" | "lg";
 
 function FieldChrome({
   id,
@@ -32,9 +35,12 @@ function FieldChrome({
   action,
   children,
   className = "",
+  controlSize = "md",
 }: FieldChromeProps) {
   return (
-    <div className={`${styles.field} ${error ? styles.hasError : ""} ${className}`}>
+    <div
+      className={`${styles.field} ${controlSize === "lg" ? styles.lg : ""} ${error ? styles.hasError : ""} ${className}`}
+    >
       {label || action ? (
         <div className={styles.labelRow}>
           {label ? (
@@ -70,6 +76,8 @@ export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   leadingIcon?: IconName;
   trailingContent?: ReactNode;
   fieldClassName?: string;
+  /** `lg`: 46px control, 14px label/value (auth forms). Defaults to `md`. */
+  controlSize?: FieldControlSize;
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function InputField(
@@ -82,6 +90,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
     leadingIcon,
     trailingContent,
     fieldClassName,
+    controlSize,
     className = "",
     required,
     disabled,
@@ -103,6 +112,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
       error={error}
       action={action}
       className={fieldClassName}
+      controlSize={controlSize}
     >
       <div className={styles.control}>
         {leadingIcon ? <Icon name={leadingIcon} size={15} className={styles.leadingIcon} /> : null}

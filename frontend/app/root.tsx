@@ -52,7 +52,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   const { pathname } = useLocation();
 
-  if (pathname === "/account" || pathname.startsWith("/account/")) {
+  // Account and auth screens render their own chrome instead of the public site header/footer.
+  if (pathname === "/account" || pathname.startsWith("/account/") || pathname === "/login") {
     return <Outlet />;
   }
 

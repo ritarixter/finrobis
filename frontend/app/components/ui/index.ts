@@ -26,6 +26,7 @@ export {
   SelectField,
   TextareaField,
   type DateFieldProps,
+  type FieldControlSize,
   type FieldGridProps,
   type InputFieldProps,
   type SelectFieldProps,

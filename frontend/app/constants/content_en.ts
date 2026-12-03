@@ -5020,6 +5020,120 @@ export const content_en = {
         downloadPdf: "Download PDF",
       },
     },
+    accountTerms: {
+      title: "Terms of Use",
+      backButton: "Back",
+      heading: "Terms and Conditions",
+      intro: [
+        "Thank you for visiting our website. This website is owned and operated by Mandato Financial Services AG. By accessing and/or using this website and related services, you agree to these Terms and Conditions, which include our Privacy Policy (available at https://m.mandato.global/clients/crypto/privacy) (Terms). You should review our Privacy Policy and these Terms carefully and immediately cease using our website if you do not agree to these Terms.",
+        "In these Terms, ‘us’, ‘we’ and ‘our’ means Mandato Financial Services AG.",
+      ],
+      defaultOpenIndex: 0,
+      sections: [
+        { title: "Registration", text: "Section text to be supplied." },
+        { title: "Collection Notice", text: "Section text to be supplied." },
+        {
+          title: "Accuracy, completeness and timeliness of information",
+          text: "Section text to be supplied.",
+        },
+        { title: "Promotions and competitions", text: "Section text to be supplied." },
+        { title: "Trading", text: "Section text to be supplied." },
+        { title: "Linked sites", text: "Section text to be supplied." },
+        { title: "Intellectual property rights", text: "Section text to be supplied." },
+        { title: "Unacceptable activity", text: "Section text to be supplied." },
+        { title: "Warranties and disclaimers", text: "Section text to be supplied." },
+        { title: "Liability", text: "Section text to be supplied." },
+        { title: "Jurisdiction and governing law", text: "Section text to be supplied." },
+      ],
+    },
+    accountPrivacy: {
+      title: "Privacy Policy",
+      backButton: "Back",
+      heading: "Privacy Policy",
+      intro: [
+        "In this Privacy Policy, ‘us’ ‘we’ or ‘our’ means Mandato Financial Services AG. We are committed to respecting your privacy. Our Privacy Policy sets out how we collect, use, store and disclose your personal information.",
+        "By providing personal information to us, you consent to our collection, use and disclosure of your personal information in accordance with this Privacy Policy and any other arrangements that apply between us. We may change our Privacy Policy from time to time by publishing changes to it on our website. We encourage you to check our website periodically to ensure that you are aware of our current Privacy Policy.",
+        "Personal information includes information or an opinion about an individual that is reasonably identifiable. For example, this may include your name, age, gender, postcode and contact details. It may also include financial information, including your bank account information.",
+      ],
+      defaultOpenIndex: -1,
+      sections: [
+        {
+          title: "What personal information do we collect?",
+          text: "Section text to be supplied.",
+        },
+        {
+          title: "Why do we collect, use and disclose personal information?",
+          text: "Section text to be supplied.",
+        },
+        {
+          title: "Do we use your personal information for direct marketing?",
+          text: "Section text to be supplied.",
+        },
+        {
+          title: "To whom do we disclose your personal information?",
+          text: "Section text to be supplied.",
+        },
+        {
+          title: "Disclosure of personal information outside Australia",
+          text: "Section text to be supplied.",
+        },
+        { title: "Using our website and cookies", text: "Section text to be supplied." },
+        { title: "Security", text: "Section text to be supplied." },
+        { title: "Links", text: "Section text to be supplied." },
+        {
+          title: "Accessing or correcting your personal information",
+          text: "Section text to be supplied.",
+        },
+        { title: "Making a complaint", text: "Section text to be supplied." },
+        { title: "Contact Us", text: "Section text to be supplied." },
+      ],
+    },
+    accountLegalLinks: {
+      terms: "Terms of Use",
+      privacy: "Privacy Policy",
+    },
+    login: {
+      meta: {
+        title: "Log in - Finorbis",
+        description: "Access your Finorbis client portal.",
+      },
+      logoAlt: "Finorbis",
+      homeLink: "← Finorbis homepage",
+      title: "Log in",
+      subtitle: "Access your Finorbis client portal.",
+      fields: {
+        login: {
+          label: "Email address",
+          placeholder: "For@example.com",
+        },
+        password: {
+          label: "Password",
+          show: "Show",
+          hide: "Hide",
+          showLabel: "Show password",
+          hideLabel: "Hide password",
+        },
+      },
+      submit: "Log in",
+      submitting: "Logging in…",
+      signUp: {
+        prompt: "Don’t have an account?",
+        action: "Become a Client",
+      },
+      errors: {
+        loginRequired: "Enter your email address.",
+        loginInvalid: "Enter a valid email address, e.g. name@example.com.",
+        passwordRequired: "Enter your password.",
+        invalidCredentials: "Incorrect login or password. Please try again.",
+        network: "Something went wrong. Please try again later.",
+      },
+      footer: {
+        copyright: "© 2026 Finorbis",
+        terms: "Terms of Use",
+        privacy: "Privacy Policy",
+        navigationLabel: "Legal",
+      },
+    },
     notFound: {
       meta: {
         title: "Page Not Found - Finorbis",

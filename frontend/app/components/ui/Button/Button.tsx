@@ -18,6 +18,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   fullWidth?: boolean;
+  /** Fully rounded (999px) corners. */
+  pill?: boolean;
   active?: boolean;
   loading?: boolean;
   children: ReactNode;
@@ -34,6 +36,7 @@ export const Button = memo((props: ButtonProps) => {
     leadingIcon,
     trailingIcon,
     fullWidth = false,
+    pill = false,
     active = false,
     loading = false,
     children,
@@ -48,6 +51,7 @@ export const Button = memo((props: ButtonProps) => {
     !isLegacy && appearance ? styles[appearance] : "",
     !isLegacy ? styles[size] : "",
     fullWidth ? styles.fullWidth : "",
+    pill && !isLegacy ? styles.pill : "",
     active ? styles.active : "",
     loading ? styles.loading : "",
     className,
