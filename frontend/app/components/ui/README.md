@@ -27,7 +27,7 @@ import {
 ## Components
 
 - `Button`: `appearance` = `primary | secondary | ghost | filled | danger`;
-  `size` = `xs | sm | md | lg`; supports icons, full width, active,
+  `size` = `xs | sm | md | lg`; supports icons, full width, `pill`, active,
   loading, and disabled. The legacy `ThemeButton` API remains supported.
 - `IconButton`: circular icon action with configurable control and icon sizes.
   `label` is required for accessibility.
@@ -35,9 +35,11 @@ import {
   and badge states.
 - `ActionButton`: action/tab/pill variants from the application screens.
 - `LinkButton` and `SortButton`: inline references and table sorting.
+  `LinkButton active` renders the current-page state (accent + underline).
 - `InputField`, `SelectField`, `TextareaField`, `DateField`: fluid-width
   labeled fields with helper, required, action, error, focus, hover, and
-  disabled states.
+  disabled states. `InputField controlSize="lg"` gives the 46px auth-form
+  variant (14px label and value).
 - `FieldGrid`: responsive 1–3 column field layout; collapses to one column.
 - `Switch`: controlled or uncontrolled native checkbox with a visual switch.
 - `DropdownMenu` and `DropdownItem`: account/action menus. Menu header/items

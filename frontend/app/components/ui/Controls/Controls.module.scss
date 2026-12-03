@@ -153,6 +153,8 @@
 
 .linkButton.active {
   color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-position: from-font;
 }
 
 .sortButton {

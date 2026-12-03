@@ -180,3 +180,34 @@
     transition: none;
   }
 }
+
+/* Large control size (auth forms). */
+.lg {
+  gap: 6px;
+}
+
+.lg .label {
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.lg .input {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+.lg .withTrailing {
+  padding-right: 64px;
+}
+
+.lg .trailing {
+  right: 4px;
+}
+
+.lg .helper,
+.lg .error {
+  font-size: 12px;
+  line-height: 1.45;
+}

@@ -92,6 +92,10 @@
   width: 100%;
 }
 
+.pill {
+  border-radius: var(--ui-radius-pill);
+}
+
 .uiKit:focus-visible,
 .green:focus-visible,
 .black:focus-visible {

@@ -4052,6 +4052,10 @@ export const content_de: ContentType = {
     depositHistory: content_en.pages.depositHistory,
     withdrawalHistory: content_en.pages.withdrawalHistory,
     statement: content_en.pages.statement,
+    accountTerms: content_en.pages.accountTerms,
+    accountPrivacy: content_en.pages.accountPrivacy,
+    accountLegalLinks: content_en.pages.accountLegalLinks,
+    login: content_en.pages.login,
     notFound: {
       meta: {
         title: "Seite nicht gefunden - Finorbis",

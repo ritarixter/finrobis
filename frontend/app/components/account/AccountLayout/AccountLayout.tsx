@@ -22,6 +22,7 @@ import {
   NavigationButton,
   type IconName,
 } from "~/components/ui";
+import { content_en } from "~/constants/content_en";
 
 import styles from "./AccountLayout.module.scss";
 
@@ -512,14 +513,33 @@ function AccountProfileMenu({
   );
 }
 
+const legalLinks = [
+  { label: content_en.pages.accountLegalLinks.terms, to: "/account/terms" },
+  { label: content_en.pages.accountLegalLinks.privacy, to: "/account/privacy" },
+];
+
 function AccountFooter() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   return (
     <footer className={styles.footer}>
       <span>© 2026 Finorbis</span>
-      <div className={styles.footerLinks}>
-        <LinkButton href="/terms">Terms of Use</LinkButton>
-        <LinkButton href="/privacypolicy">Privacy Policy</LinkButton>
-      </div>
+      <nav className={styles.footerLinks} aria-label="Legal">
+        {legalLinks.map((link) => (
+          <LinkButton
+            key={link.to}
+            href={link.to}
+            active={location.pathname === link.to}
+            onClick={(event) => {
+              event.preventDefault();
+              void navigate(link.to);
+            }}
+          >
+            {link.label}
+          </LinkButton>
+        ))}
+      </nav>
     </footer>
   );
 }

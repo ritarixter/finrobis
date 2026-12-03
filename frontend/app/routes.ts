@@ -32,6 +32,7 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("cookies", "routes/cookies.tsx"),
   route("resources/casestudies", "routes/resources.casestudies.tsx"),
+  route("login", "routes/login.tsx"),
   route("account", "routes/account.tsx", [
     index("routes/account._index.tsx"),
     route("wallets", "routes/account.wallets.tsx"),
@@ -50,6 +51,8 @@ export default [
     route("settings/accounts", "routes/account.settings.accounts.tsx"),
     route("profile", "routes/account.profile.tsx"),
     route("support", "routes/account.support.tsx"),
+    route("terms", "routes/account.terms.tsx"),
+    route("privacy", "routes/account.privacy.tsx"),
   ]),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

@@ -1,0 +1,180 @@
+@use "../../styles/responsive.scss" as *;
+
+.page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+  background: #1f1f1f;
+  color: var(--ui-text);
+}
+
+.header,
+.footer {
+  display: flex;
+  padding: 16px 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #1c1c1c;
+
+  @include responsive(screen) {
+    padding-inline: 40px;
+  }
+
+  @include responsive(tablet) {
+    padding-inline: 24px;
+  }
+
+  @include responsive(phone) {
+    padding-inline: 16px;
+  }
+}
+
+.header {
+  border-bottom: 1px solid #303030;
+
+  @include responsive(phone) {
+    padding-block: 12px;
+  }
+}
+
+.footer {
+  border-top: 1px solid #303030;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+
+  @include responsive(phone) {
+    flex-direction: column-reverse;
+    gap: 8px;
+    text-align: center;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: var(--ui-radius-md);
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 4px;
+  }
+}
+
+.logo {
+  display: block;
+  width: 146px;
+  height: auto;
+
+  @include responsive(phone) {
+    width: 112px;
+  }
+}
+
+.homeLink {
+  font-size: 14px;
+  line-height: 21px;
+
+  @include responsive(phone) {
+    font-size: 13px;
+  }
+}
+
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.main {
+  display: grid;
+  padding: 40px 20px;
+  place-items: center;
+
+  @include responsive(phone) {
+    padding: 24px 16px;
+    place-items: start center;
+  }
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  padding: 36px;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: #1c1c1c;
+
+  @include responsive(phone) {
+    padding: 24px 20px;
+    border-radius: 12px;
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 33.6px;
+
+  @include responsive(phone) {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.form {
+  display: grid;
+  margin-top: 28px;
+  gap: 18px;
+
+  @include responsive(phone) {
+    margin-top: 24px;
+    gap: 16px;
+  }
+}
+
+.formError {
+  padding: 10px 12px;
+  border: 1px solid var(--ui-danger);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-danger-surface);
+  color: var(--ui-danger);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.passwordToggle {
+  min-height: 38px;
+  color: var(--ui-text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.signUp {
+  min-height: 43px;
+  margin-top: 16px;
+  white-space: normal;
+  text-align: center;
+}
+
+.signUpPrompt {
+  color: var(--ui-text-secondary);
+  font-weight: 400;
+}
+
+.signUpAction {
+  color: var(--ui-accent);
+  font-weight: 600;
+}
