@@ -41,6 +41,7 @@ export interface ModalProps {
   closeOnEscape?: boolean;
   maxWidth?: number | string;
   className?: string;
+  footer?: ReactNode;
 }
 
 export function Modal({
@@ -59,6 +60,7 @@ export function Modal({
   closeOnEscape = true,
   maxWidth = 720,
   className = "",
+  footer,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -165,22 +167,26 @@ export function Modal({
 
         <div className={styles.content}>{children}</div>
 
-        <footer className={styles.footer}>
-          <Button appearance="secondary" size="md" onClick={onClose}>
-            {closeText}
-          </Button>
-          {action && actionText ? (
-            <Button
-              appearance="primary"
-              size="md"
-              disabled={actionDisabled}
-              loading={actionLoading}
-              onClick={action}
-            >
-              {actionText}
+        {footer === undefined ? (
+          <footer className={styles.footer}>
+            <Button appearance="secondary" size="md" onClick={onClose}>
+              {closeText}
             </Button>
-          ) : null}
-        </footer>
+            {action && actionText ? (
+              <Button
+                appearance="primary"
+                size="md"
+                disabled={actionDisabled}
+                loading={actionLoading}
+                onClick={action}
+              >
+                {actionText}
+              </Button>
+            ) : null}
+          </footer>
+        ) : footer === null ? null : (
+          <footer className={styles.footer}>{footer}</footer>
+        )}
       </div>
     </div>,
     document.body

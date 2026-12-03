@@ -1,0 +1,226 @@
+.section {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #2c2d2d;
+  border-radius: 12px;
+  background: #1c1d1d;
+}
+
+.title {
+  display: flex;
+  min-height: 55px;
+  margin: 0;
+  padding: 0 20px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tableScroller {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-strong) transparent;
+}
+
+.table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--ui-text);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.table th,
+.table td {
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  vertical-align: middle;
+}
+
+.table thead th {
+  height: 41px;
+  color: var(--ui-text-muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.assetColumn {
+  width: 24%;
+}
+
+.valueColumn {
+  width: 13.75%;
+}
+
+.actionsColumn {
+  width: 7.25%;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 20px;
+  text-align: left;
+}
+
+.columnHeading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.infoIcon {
+  color: var(--ui-text-muted);
+}
+
+.assetCell {
+  height: 59px;
+  font-weight: 400;
+}
+
+.assetIcon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #353636;
+  border-radius: 10px;
+  background: #242525;
+  color: #f3f3f3;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cryptoAssetIcon {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.assetIcon,
+.assetIdentity {
+  vertical-align: middle;
+}
+
+.assetIcon img {
+  display: block;
+}
+
+.assetIdentity {
+  display: inline-flex;
+  min-width: 0;
+  margin-left: 12px;
+  flex-direction: column;
+  gap: 1px;
+  vertical-align: middle;
+}
+
+.assetCode {
+  color: var(--ui-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.assetName {
+  overflow: hidden;
+  color: var(--ui-text-muted);
+  font-size: 9px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valueCell {
+  height: 59px;
+  white-space: nowrap;
+}
+
+.mutedValue {
+  color: #858585;
+}
+
+.pendingValue {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a7a7a7;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.actionCell {
+  height: 59px;
+  text-align: center;
+}
+
+.actionControl {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.actionButton {
+  width: 95px;
+  min-height: 32px;
+  padding-inline: 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  text-align: left;
+}
+
+.emptyState {
+  height: 90px;
+  color: var(--ui-text-muted);
+  text-align: center !important;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 720px) {
+  .title {
+    min-height: 50px;
+  }
+
+  .assetCell,
+  .valueCell,
+  .actionCell {
+    height: 56px;
+  }
+}
