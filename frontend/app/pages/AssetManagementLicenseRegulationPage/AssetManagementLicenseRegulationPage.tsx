@@ -4,7 +4,7 @@ import { ItemTextWithImage } from "~/components/ItemTextWithImage/ItemTextWithIm
 import { ItemTextWithImageList } from "~/components/ItemTextWithImageList/ItemTextWithImageList";
 import { CardWithIcon } from "~/components/CardWithIcon/CardWithIcon";
 import { useLang } from "~/hooks/useLang";
-import { ThemeButton } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 
 import styles from "./AssetManagementLicenseRegulationPage.module.scss";
 

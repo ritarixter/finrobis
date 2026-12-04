@@ -5,6 +5,49 @@
   gap: 6px;
 }
 
+.largeField {
+  gap: 8px;
+}
+
+.largeField .label {
+  font-size: 13px;
+}
+
+.largeField .input {
+  min-height: 42px;
+  background: #232323;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.largeField .selectIcon {
+  right: 12px;
+  width: 16px;
+  height: 16px;
+}
+
+.compactField {
+  gap: 4px;
+}
+
+.compactField .label {
+  font-size: 10px;
+}
+
+.compactField .input {
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: 11px;
+}
+
+.compactField .select {
+  padding-right: 30px;
+}
+
+.compactField .selectIcon {
+  right: 9px;
+}
+
 .labelRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -121,6 +164,155 @@
   right: 12px;
   color: var(--ui-text-secondary);
   pointer-events: none;
+  transition:
+    transform 180ms ease,
+    color 160ms ease;
+}
+
+.selectIconOpen {
+  color: var(--ui-accent);
+  transform: rotate(180deg);
+}
+
+/* Native select kept for forms (name, required validation, onChange). */
+.nativeSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+}
+
+.selectTrigger {
+  display: flex;
+  align-items: center;
+  font-family: inherit;
+  text-align: left;
+}
+
+.selectTriggerOpen {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 3px var(--ui-focus-ring);
+}
+
+.selectValue {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectPlaceholder {
+  color: var(--ui-text-muted);
+}
+
+.selectMenu {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  margin: 0;
+  padding: 4px;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --ui-scrollbar-size: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  outline: none;
+  background: #202121;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  color: var(--ui-text);
+  list-style: none;
+  transform-origin: top center;
+  animation: select-menu-in 140ms ease-out;
+}
+
+.selectMenuTop {
+  transform-origin: bottom center;
+  animation-name: select-menu-in-top;
+}
+
+.selectOption {
+  display: flex;
+  min-height: 34px;
+  padding: 7px 10px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 6px;
+  color: var(--ui-text-secondary);
+  font-size: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.selectOptionLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectOptionActive {
+  background: var(--ui-surface-hover);
+  color: var(--ui-text);
+}
+
+.selectOptionSelected {
+  background: color-mix(in srgb, var(--ui-accent) 9%, transparent);
+  color: var(--ui-accent);
+  font-weight: 500;
+}
+
+.selectOptionSelected.selectOptionActive {
+  background: color-mix(in srgb, var(--ui-accent) 15%, transparent);
+}
+
+.selectOptionCheck {
+  flex: 0 0 auto;
+  color: var(--ui-accent);
+}
+
+.selectOption[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@keyframes select-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes select-menu-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
 }
 
 .textarea {
@@ -173,11 +365,28 @@
     min-height: 44px;
     font-size: 14px;
   }
+
+  .compactField .input {
+    min-height: 42px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .selectOption {
+    min-height: 42px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .input {
+  .input,
+  .selectIcon,
+  .selectOption {
     transition: none;
+  }
+
+  .selectMenu {
+    animation: none;
   }
 }
 

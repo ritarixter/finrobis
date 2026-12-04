@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Button, ThemeButton } from "~/components/ui/Button/Button";
+import { Button } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 import { Slider } from "~/components/Slider/Slider";
 import { Intro } from "~/components/Intro/Intro";
 import { Form } from "~/components/Form/Form";

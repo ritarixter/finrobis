@@ -1,13 +1,16 @@
 import { type ButtonHTMLAttributes, type CSSProperties, type ReactNode, memo } from "react";
 import styles from "./Button.module.scss";
+import { ThemeButton } from "./ThemeButton";
 
-export enum ThemeButton {
-  GREEN = "green",
-  BLACK = "black",
-  ALPHAMARK = "alphamark",
-}
-
-export type ButtonAppearance = "primary" | "secondary" | "ghost" | "filled" | "danger";
+export type ButtonAppearance =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "filled"
+  | "danger"
+  | "max"
+  | "back"
+  | "save";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

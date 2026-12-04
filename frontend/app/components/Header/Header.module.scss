@@ -153,8 +153,6 @@
   background: radial-gradient(circle at 100% 0, rgba(202, 255, 51, 0.07), transparent 30%), #1c1c1c;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
   transform-origin: top center;
-  scrollbar-color: #535353 transparent;
-  scrollbar-width: thin;
 }
 
 .pagesGroup {
@@ -220,8 +218,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 26px 30px;
   padding: 24px;
-  scrollbar-color: #535353 transparent;
-  scrollbar-width: thin;
 }
 
 .mobileMenuSection {

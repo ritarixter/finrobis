@@ -5,7 +5,7 @@ import { CardWithIcon } from "~/components/CardWithIcon/CardWithIcon";
 import { ItemTextWithImageList } from "~/components/ItemTextWithImageList/ItemTextWithImageList";
 import { ItemsContainer } from "~/components/ItemsContainer/ItemsContainer";
 import { Questions } from "~/components/Questions/Questions";
-import { ThemeButton } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 import { useLang } from "~/hooks/useLang";
 import { useSteppedScrollReveal } from "~/hooks/useSteppedScrollReveal";
 

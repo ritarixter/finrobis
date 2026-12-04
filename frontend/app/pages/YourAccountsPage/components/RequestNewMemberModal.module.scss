@@ -1,0 +1,51 @@
+.modal {
+  padding: 24px;
+  border-color: #383838;
+  background: #1c1c1c;
+}
+
+.modal > :global(header) {
+  min-height: 36px;
+  align-items: center;
+}
+
+.modal > :global(header) :global(h2) {
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.modal > :global(header) :global(button) {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-color: #383838;
+  color: #fff;
+}
+
+.modal > :global(div) {
+  padding-top: 16px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal > :global(footer) {
+  min-height: 40px;
+  padding-top: 24px;
+  justify-content: flex-start;
+}
+
+.modal > :global(footer) > :global(button) {
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding-inline: 16px;
+}
+
+@media (max-width: 600px) {
+  .modal > :global(footer) > :global(button) {
+    flex: 1 1 0;
+  }
+}

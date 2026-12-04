@@ -6,20 +6,21 @@ import {
   ActionButton,
   Badge,
   Button,
-  Icon,
   IconButton,
   InputField,
   LinkButton,
   SelectField,
   SortButton,
   Tabs,
+  TradeButton,
   type BadgeTone,
 } from "~/components/ui";
 import { content_en } from "~/constants/content_en";
+import { useLang } from "~/hooks/useLang";
 
 import styles from "./account.trades.module.scss";
 
-const trades = content_en.pages.trades;
+const tradesData = content_en.pages.trades;
 const walletTabId = "trade-wallet-balances-tabs";
 const statusTones: Record<string, BadgeTone> = {
   Completed: "completed",
@@ -28,7 +29,7 @@ const statusTones: Record<string, BadgeTone> = {
   Reversed: "reversed",
 };
 
-type TradeRow = (typeof trades.history.rows)[number];
+type TradeRow = (typeof tradesData.history.rows)[number];
 type SortKey = "timestamp" | "accountId" | "amountSold" | "amountReceived" | "exchangeRate" | "fee";
 type TradeWalletAsset = {
   code: string;
@@ -57,12 +58,26 @@ function getSortValue(row: TradeRow, key: SortKey) {
 
 function getWalletBalance(code: string) {
   return (
-    trades.walletBalances.crypto.find((asset) => asset.code === code)?.balance ??
-    trades.walletBalances.fiat.find((asset) => asset.code === code)?.balance
+    tradesData.walletBalances.crypto.find((asset) => asset.code === code)?.balance ??
+    tradesData.walletBalances.fiat.find((asset) => asset.code === code)?.balance
   );
 }
 
+/** Parses amounts written as "184 250,00" or "184250.00". */
+function parseAmount(value: string) {
+  const amount = Number(value.replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+/** Formats as "1 750,00" to match the balances shown on the page. */
+const formatAmount = (value: number) =>
+  new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    .format(value)
+    .replace(/\./g, " ");
+
 export default function TradesPage() {
+  const { content, buildHref } = useLang();
+  const trades = content.pages.trades;
   const [activeWalletTab, setActiveWalletTab] = useState("crypto");
   const [sellCurrency, setSellCurrency] = useState("EUR");
   const [receiveCurrency, setReceiveCurrency] = useState("BTC");
@@ -72,11 +87,12 @@ export default function TradesPage() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [recordsPerPage, setRecordsPerPage] = useState("20");
   const [currentPage, setCurrentPage] = useState(1);
+  const [quoteVisible, setQuoteVisible] = useState(false);
   const navigate = useNavigate();
 
   const sortedRows = useMemo(
     () =>
-      [...trades.history.rows].sort((first, second) => {
+      [...tradesData.history.rows].sort((first, second) => {
         const order = getSortValue(first, sortKey).localeCompare(
           getSortValue(second, sortKey),
           "en",
@@ -95,12 +111,14 @@ export default function TradesPage() {
   );
   const walletAssets: TradeWalletAsset[] =
     activeWalletTab === "crypto" ? trades.walletBalances.crypto : trades.walletBalances.fiat;
-  const sellCurrencyLabel = trades.form.currencies.find(
-    (currency) => currency.value === sellCurrency
-  )?.label;
+  const currencyLabel = (code: string) =>
+    trades.form.currencies.find((currency) => currency.value === code)?.label ?? code;
+  const sellCurrencyLabel = currencyLabel(sellCurrency);
+  const numericSellAmount = parseAmount(sellAmount);
+  const conversionFee = parseAmount(trades.quote.conversionFeeValue);
   const availableBalance = trades.form.availableBalanceTemplate
     .replace("{amount}", getWalletBalance(sellCurrency) ?? "—")
-    .replace("{currency}", sellCurrencyLabel ?? "");
+    .replace("{currency}", sellCurrencyLabel);
 
   const changeSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -121,10 +139,11 @@ export default function TradesPage() {
     setReceiveCurrency(sellCurrency);
     setSellAmount(receiveAmount);
     setReceiveAmount(sellAmount);
+    setQuoteVisible(false);
   };
 
   const goTo = (path: string) => {
-    void navigate(path);
+    void navigate(buildHref(path));
   };
 
   return (
@@ -134,9 +153,9 @@ export default function TradesPage() {
       backLabel={trades.backButton}
       actions={
         <>
-          <ActionButton appearance="primary" trailingArrow onClick={goToTradeForm}>
+          <TradeButton variant="compact" onClick={goToTradeForm}>
             {trades.actions.trade}
-          </ActionButton>
+          </TradeButton>
           <ActionButton icon="download" onClick={() => goTo("/account/payments/deposit")}>
             {trades.actions.deposit}
           </ActionButton>
@@ -177,7 +196,10 @@ export default function TradesPage() {
                   inputMode="decimal"
                   value={sellAmount}
                   placeholder={trades.form.sellInitialValue}
-                  onChange={(event) => setSellAmount(event.currentTarget.value)}
+                  onChange={(event) => {
+                    setSellAmount(event.currentTarget.value);
+                    setQuoteVisible(false);
+                  }}
                   fieldClassName={styles.amountInput}
                   className={styles.amountValue}
                 />
@@ -216,7 +238,10 @@ export default function TradesPage() {
                   inputMode="decimal"
                   value={receiveAmount}
                   placeholder={trades.form.receiveInitialValue}
-                  onChange={(event) => setReceiveAmount(event.currentTarget.value)}
+                  onChange={(event) => {
+                    setReceiveAmount(event.currentTarget.value);
+                    setQuoteVisible(false);
+                  }}
                   fieldClassName={styles.amountInput}
                   className={styles.amountValue}
                 />
@@ -229,14 +254,68 @@ export default function TradesPage() {
                 />
               </div>
 
-              <Button
-                appearance="primary"
+              <TradeButton
                 className={styles.submitButton}
-                trailingIcon={<Icon name="arrow-right" size={14} />}
+                disabled={numericSellAmount <= 0}
+                onClick={() => setQuoteVisible(true)}
               >
                 {trades.form.tradeButton}
-              </Button>
+              </TradeButton>
             </div>
+
+            {quoteVisible ? (
+              <section
+                className={styles.quoteCard}
+                aria-labelledby="trade-quote-title"
+                aria-live="polite"
+              >
+                <header className={styles.quoteHeader}>
+                  <h3 id="trade-quote-title">{trades.quote.title}</h3>
+                  <span>{trades.quote.expiresIn}</span>
+                </header>
+                <dl className={styles.quoteDetails}>
+                  <div>
+                    <dt>{trades.quote.reference}</dt>
+                    <dd>{trades.quote.referenceValue}</dd>
+                  </div>
+                  <div>
+                    <dt>{trades.quote.sellAmount}</dt>
+                    <dd>
+                      {formatAmount(numericSellAmount)} {sellCurrencyLabel}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{trades.quote.receiveAmount}</dt>
+                    <dd>
+                      {receiveAmount || trades.form.receiveInitialValue}{" "}
+                      {currencyLabel(receiveCurrency)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{trades.quote.rateIncludingSpread}</dt>
+                    <dd>{trades.form.indicativeRate}</dd>
+                  </div>
+                  <div>
+                    <dt>{trades.quote.conversionFee}</dt>
+                    <dd>
+                      {trades.quote.conversionFeeValue} {sellCurrencyLabel}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{trades.quote.totalCost}</dt>
+                    <dd>
+                      {formatAmount(numericSellAmount + conversionFee)} {sellCurrencyLabel}
+                    </dd>
+                  </div>
+                </dl>
+                <div className={styles.quoteActions}>
+                  <ActionButton appearance="outline" onClick={() => setQuoteVisible(false)}>
+                    {trades.quote.cancel}
+                  </ActionButton>
+                  <ActionButton appearance="primary">{trades.quote.confirm}</ActionButton>
+                </div>
+              </section>
+            ) : null}
           </section>
 
           <section className={`${styles.card} ${styles.walletCard}`}>

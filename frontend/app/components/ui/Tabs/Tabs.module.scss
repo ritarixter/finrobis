@@ -103,6 +103,68 @@
   color: var(--ui-accent);
 }
 
+.filter {
+  width: 272px;
+  height: 38px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+}
+
+.filter .tab {
+  min-height: 30px;
+  padding-inline: 10px;
+  border-radius: var(--ui-radius-pill);
+  color: var(--ui-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.filter .tab:first-child {
+  min-width: 94px;
+}
+
+.filter .tab:last-child {
+  min-width: 59px;
+}
+
+.filter .tab.active {
+  background: #292929;
+  color: var(--ui-text);
+}
+
+.balance {
+  height: 38px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #383838;
+  border-radius: var(--ui-radius-pill);
+}
+
+.balance .tab {
+  min-height: 30px;
+  padding-inline: 10px;
+  border-radius: var(--ui-radius-pill);
+  color: #8f8f8f;
+  font-size: 12px;
+}
+
+.balance .tab.active {
+  background: #303625;
+  color: #caff33;
+}
+
+.balance .tab:hover:not(:disabled) {
+  background: #252525;
+  color: #caff33;
+}
+
+.balance .tab.active:hover:not(:disabled) {
+  background: #303625;
+}
+
 .count {
   min-width: 18px;
   padding: 2px 5px;
@@ -126,7 +188,9 @@
   }
 
   .segmented .tab:hover:not(:disabled),
-  .group .tab:hover:not(:disabled) {
+  .group .tab:hover:not(:disabled),
+  .filter .tab:hover:not(:disabled),
+  .balance .tab:hover:not(:disabled) {
     background: var(--ui-surface-hover);
   }
 }

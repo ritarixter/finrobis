@@ -14,7 +14,7 @@ export interface TabsProps {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
-  variant?: "segmented" | "underline" | "group";
+  variant?: "segmented" | "underline" | "group" | "filter" | "balance";
   fullWidth?: boolean;
   ariaLabel?: string;
   className?: string;

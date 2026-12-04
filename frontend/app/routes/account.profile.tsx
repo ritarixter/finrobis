@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { AccountProfilePage } from "~/pages/AccountProfilePage/AccountProfilePage";
 
-export default function ProfilePage() {
-  return (
-    <AccountPage title="Profile">
-      <h1>Profile</h1>
-    </AccountPage>
-  );
+export default function ProfileRoute() {
+  return <AccountProfilePage />;
 }

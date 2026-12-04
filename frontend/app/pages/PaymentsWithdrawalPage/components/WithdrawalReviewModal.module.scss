@@ -1,0 +1,74 @@
+.reviewModal {
+  padding: 20px;
+}
+
+.reviewModal > header {
+  align-items: center;
+}
+
+.reviewModal > header h2 {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.reviewModal > div {
+  padding-top: 14px;
+}
+
+.reviewModal > footer {
+  min-height: 40px;
+  padding-top: 16px;
+  align-items: center;
+}
+
+.reviewRows {
+  margin: 0;
+}
+
+.reviewRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #262626;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reviewRow dt {
+  min-width: 0;
+  color: #b3b3b3;
+  overflow-wrap: anywhere;
+}
+
+.reviewRow dd {
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .reviewModal {
+    padding: 16px;
+  }
+
+  .reviewModal > footer {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .reviewModal > footer > button {
+    width: max-content;
+    max-width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .reviewRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    font-size: 12px;
+  }
+}

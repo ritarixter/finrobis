@@ -5,7 +5,7 @@ import { ItemTextWithImageList } from "~/components/ItemTextWithImageList/ItemTe
 import { CardWithIcon } from "~/components/CardWithIcon/CardWithIcon";
 import { Questions } from "~/components/Questions/Questions";
 import { useLang } from "~/hooks/useLang";
-import { ThemeButton } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 
 import styles from "./AssetManagementPage.module.scss";
 

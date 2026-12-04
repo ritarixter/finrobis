@@ -86,7 +86,7 @@
   padding: 12px;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: thin;
+  --ui-scrollbar-size: 8px;
 }
 
 .navItemWrapper {
@@ -199,6 +199,7 @@
 
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 100dvh;
@@ -230,6 +231,7 @@
 }
 
 .topbarTitleGroup {
+  flex: 1 1 auto;
   min-width: 0;
   gap: 14px;
 }
@@ -240,6 +242,7 @@
 }
 
 .pageTitle {
+  min-width: 0;
   overflow: hidden;
   color: var(--ui-text);
   font-size: 18px;
@@ -249,7 +252,38 @@
   white-space: nowrap;
 }
 
+.pageTitleWithAddon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+  letter-spacing: -0.2px;
+  line-height: 29px;
+}
+
+.pageTitleText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTitleAddon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  align-items: center;
+  border: 1px solid #383838;
+  border-radius: 999px;
+  color: #caff33;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 17.4px;
+}
+
 .accountTools {
+  flex: 0 0 auto;
   min-width: 0;
   gap: 10px;
 }
@@ -262,15 +296,31 @@
 }
 
 .languages {
-  gap: 0;
-  padding: 2px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-pill);
+  display: flex;
+  padding: 3px;
+  align-items: center;
+  gap: var(--sds-size-space-050, 2px);
+  border-radius: 999px;
+  border: 1px solid var(--sds-color-border-default-tertiary, #383838);
 }
 
 .languages button {
-  min-height: 24px;
-  padding-inline: 8px;
+  min-width: 38px;
+  min-height: 30px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18.125px;
+}
+
+.languages button[aria-pressed="true"] {
+  background: #292929;
+  color: #fff;
+}
+
+.languages button:not([aria-pressed="true"]) {
+  background: transparent;
+  color: #8f8f8f;
 }
 
 .accountButton {
@@ -449,10 +499,6 @@
   min-height: 40px;
   align-items: center;
   gap: 20px;
-}
-
-.backIcon {
-  transform: rotate(180deg);
 }
 
 .actionButtons {

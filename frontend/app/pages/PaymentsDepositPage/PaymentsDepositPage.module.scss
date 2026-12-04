@@ -1,0 +1,278 @@
+.depositCard {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #1c1c1c;
+}
+
+.cardHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.depositForm {
+  padding-top: 18px;
+}
+
+.fields {
+  grid-template-areas:
+    "currency amount"
+    "summary method"
+    "fees method"
+    "notes notes"
+    "submit submit";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+}
+
+.cryptoFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.field :global(label) {
+  color: #b3b3b3;
+  font-size: 11px;
+}
+
+.currencyField {
+  grid-area: currency;
+}
+.amountField {
+  grid-area: amount;
+}
+.summaryField {
+  grid-area: summary;
+}
+.methodField {
+  grid-area: method;
+}
+
+.cryptoAddress {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #262626;
+}
+
+.cryptoAddress h2 {
+  margin: 0 0 12px;
+  color: var(--ui-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.cryptoAddressInput {
+  gap: 0;
+}
+
+.cryptoAddressField {
+  min-height: 42px;
+  color: #8f8f8f;
+  font-size: 14px;
+}
+
+.cryptoAddress p {
+  margin: 12px 0 0;
+  color: #b3b3b3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.control {
+  min-height: 42px;
+  border-radius: 8px;
+  background: #232323;
+  font-size: 12px;
+}
+
+.amountField .control {
+  padding-right: 54px;
+}
+
+.amountField .control[type="number"] {
+  appearance: textfield;
+}
+
+.amountField .control[type="number"]::-webkit-inner-spin-button,
+.amountField .control[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.amountField .control::placeholder {
+  color: #8f8f8f;
+}
+
+.summaryField .control {
+  color: var(--ui-text);
+}
+
+.feeDetails {
+  grid-area: fees;
+  align-self: start;
+  min-width: 0;
+}
+
+.detailRow {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #262626;
+  color: #b3b3b3;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.detailRow strong {
+  color: #fff;
+  font-weight: 400;
+  text-align: right;
+}
+
+.notesField {
+  grid-area: notes;
+}
+
+.notesControl {
+  min-height: 78px;
+  border-radius: 8px;
+  background: #232323;
+  font-size: 12px;
+}
+
+.notesField textarea {
+  min-height: 78px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.notesField > div:last-child {
+  font-size: 10px;
+}
+
+.submitRow {
+  grid-area: submit;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.submitRow button {
+  min-height: 40px;
+  min-width: 87px;
+  padding-inline: 18px;
+  border-radius: 999px;
+}
+
+.instructions {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #262626;
+}
+
+.instructions h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.instructionsIntro {
+  margin: 12px 0 0;
+  color: #b3b3b3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.instructionList {
+  margin: 4px 0 0;
+}
+
+.instructionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px;
+  min-height: 36px;
+  align-items: center;
+  border-bottom: 1px solid #262626;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.instructionRow dt {
+  color: #b3b3b3;
+}
+
+.instructionRow dd {
+  margin: 0;
+  color: var(--ui-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .fields {
+    grid-template-areas:
+      "currency amount"
+      "summary method"
+      "fees fees"
+      "notes notes"
+      "submit submit";
+  }
+
+  .cryptoFields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .depositCard {
+    padding: 16px;
+  }
+
+  .cardHeader {
+    gap: 8px;
+  }
+
+  .fields {
+    grid-template-areas:
+      "currency"
+      "amount"
+      "summary"
+      "method"
+      "fees"
+      "notes"
+      "submit";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .cryptoFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .instructionRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    font-size: 10px;
+  }
+}

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
-import { Button, ThemeButton } from "../ui/Button/Button";
+import { Button } from "../ui/Button/Button";
+import { ThemeButton } from "../ui/Button/ThemeButton";
 import styles from "./Intro.module.scss";
 import succesIcon from "../../assets/images/icons/success.svg";
 

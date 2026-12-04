@@ -1,0 +1,58 @@
+.modal {
+  width: min(100%, 720px);
+}
+
+.form {
+  width: 100%;
+}
+
+.fields {
+  gap: 14px;
+}
+
+.travelRuleSection {
+  display: grid;
+  margin-top: 16px;
+  padding-top: 16px;
+  gap: 14px;
+  border-top: 1px solid var(--ui-border, #383838);
+}
+
+.travelRuleFields {
+  gap: 14px 16px;
+}
+
+.walletProviderField {
+  grid-column: 1 / -1;
+}
+
+.currencyField {
+  position: relative;
+  min-width: 0;
+}
+
+.currencyIcon {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  bottom: 9px;
+  left: 10px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid #6e757c;
+  border-radius: 50%;
+  background: #f8f9fa;
+  pointer-events: none;
+}
+
+.currencyIcon img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.withCurrencyIcon {
+  padding-left: 42px;
+}

@@ -1,0 +1,285 @@
+.sections {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section {
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  min-height: 32px;
+  margin-bottom: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sectionHeader h1 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.recordList {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.recordCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #1c1c1c;
+}
+
+.recordHeader {
+  display: flex;
+  min-height: 48px;
+  padding: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #383838;
+}
+
+.recordTitleGroup {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.recordTitleGroup h2 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.recordTitleGroup p {
+  overflow: hidden;
+  margin: 0;
+  color: #8f8f8f;
+  font-size: 11px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordTools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusBadge {
+  min-height: 22px;
+  padding: 3px 9px;
+  font-size: 10px;
+}
+
+.details {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  gap: 16px;
+}
+
+.bankDetails {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.walletDetails {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.detail dt {
+  color: #b3b3b3;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.detail dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.bankDetails .detail:nth-child(2),
+.bankDetails .detail:nth-child(3),
+.walletDetails .centered {
+  align-items: center;
+  text-align: center;
+}
+
+.bankDetails .detail:nth-child(2) dd,
+.bankDetails .detail:nth-child(3) dd,
+.walletDetails .centered dd {
+  text-align: center;
+}
+
+.bankDetails .detail:last-child,
+.walletDetails .alignRight {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.bankDetails .detail:last-child dd,
+.walletDetails .alignRight dd {
+  text-align: right;
+}
+
+.currencyValue,
+.cryptoValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.currencyIcon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.cryptoIcon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #6e757c;
+  border-radius: 50%;
+  background: #f8f9fa;
+}
+
+.cryptoIcon img {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+.currencyValue strong,
+.cryptoValue strong {
+  display: block;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.currencyValue small,
+.cryptoValue small {
+  display: block;
+  color: #b3b3b3;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.recordNote {
+  margin: -4px 14px 12px;
+  color: #b3b3b3;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .recordHeader {
+    align-items: flex-start;
+  }
+
+  .recordTitleGroup {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bankDetails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .walletDetails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bankDetails .detail:nth-child(2),
+  .bankDetails .detail:nth-child(3),
+  .walletDetails .centered {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .bankDetails .detail:nth-child(2) dd,
+  .bankDetails .detail:nth-child(3) dd,
+  .walletDetails .centered dd {
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .sections {
+    gap: 20px;
+  }
+
+  .sectionHeader {
+    min-height: 40px;
+    align-items: flex-start;
+  }
+
+  .sectionHeader h1 {
+    padding-top: 8px;
+  }
+
+  .recordHeader {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .recordTools {
+    align-self: flex-end;
+  }
+
+  .bankDetails,
+  .walletDetails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bankDetails .detail:last-child,
+  .walletDetails .alignRight {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .bankDetails .detail:last-child dd,
+  .walletDetails .alignRight dd {
+    text-align: left;
+  }
+
+  .recordNote {
+    margin-top: 0;
+  }
+}

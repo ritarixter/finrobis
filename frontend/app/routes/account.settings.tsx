@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { AccountSettingsPage } from "~/pages/AccountSettingsPage/AccountSettingsPage";
 
-export default function AccountSettingsPage() {
-  return (
-    <AccountPage title="Account Settings">
-      <h1>Account Settings</h1>
-    </AccountPage>
-  );
+export default function AccountSettingsRoute() {
+  return <AccountSettingsPage />;
 }

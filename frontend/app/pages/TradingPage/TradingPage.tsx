@@ -6,7 +6,7 @@ import { ItemTextWithImageList } from "~/components/ItemTextWithImageList/ItemTe
 import { Questions } from "~/components/Questions/Questions";
 import { Benefits } from "~/components/Benefits/Benefits";
 import { useLang } from "~/hooks/useLang";
-import { ThemeButton } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 import { useScrollCardMotion } from "~/hooks/useScrollCardMotion";
 
 import styles from "./TradingPage.module.scss";

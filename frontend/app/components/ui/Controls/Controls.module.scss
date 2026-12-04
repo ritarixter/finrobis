@@ -32,6 +32,10 @@
   background: transparent;
 }
 
+.iconButton.rounded {
+  border-radius: 8px;
+}
+
 .iconButton.sm {
   width: 32px;
   height: 32px;
@@ -117,6 +121,13 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+}
+
+.actionSmall {
+  min-height: 32px;
+  padding-inline: 12px;
+  font-size: 13px;
+  letter-spacing: -0.005em;
 }
 
 .actionButton.outline {
