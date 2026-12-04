@@ -15,6 +15,14 @@ const currencies = [
 export function AccountSettingsPage() {
   const { content, buildHref } = useLang();
   const copy = content.pages.accountSettings;
+  const feeColumns = [
+    { key: "feePercent", label: copy.feeColumns.feePercent },
+    { key: "feeFixed", label: copy.feeColumns.feeFixed },
+    { key: "creditFeePercent", label: copy.feeColumns.creditFeePercent },
+    { key: "creditFeeFixed", label: copy.feeColumns.creditFeeFixed },
+    { key: "debitFeePercent", label: copy.feeColumns.debitFeePercent },
+    { key: "debitFeeFixed", label: copy.feeColumns.debitFeeFixed },
+  ] as const;
   const [form, setForm] = useState({
     firstName: "Name",
     lastName: "LastName",
@@ -139,7 +147,12 @@ export function AccountSettingsPage() {
                       <span className={styles.currencyCode}>{code}</span>
                       <span className={styles.currencyName}>{copy.currencies[key]}</span>
                     </th>
-                    {Array.from({ length: 6 }, (_, index) => <td key={index}>—</td>)}
+                    {feeColumns.map(({ key, label }) => (
+                      <td key={key}>
+                        <span className={styles.mobileFeeLabel}>{label}</span>
+                        <span>—</span>
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

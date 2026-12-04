@@ -249,6 +249,36 @@
   white-space: nowrap;
 }
 
+.pageTitleWithAddon {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+  letter-spacing: -0.2px;
+  line-height: 29px;
+}
+
+.pageTitleText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageTitleAddon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  align-items: center;
+  border: 1px solid #383838;
+  border-radius: 999px;
+  color: #caff33;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 17.4px;
+}
+
 .accountTools {
   min-width: 0;
   gap: 10px;
@@ -466,10 +496,6 @@
   min-height: 40px;
   align-items: center;
   gap: 20px;
-}
-
-.backIcon {
-  transform: rotate(90deg);
 }
 
 .actionButtons {

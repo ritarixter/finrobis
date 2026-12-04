@@ -1,0 +1,30 @@
+.modal {
+  width: min(100%, 760px);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hint {
+  margin: 0;
+  color: #b3b3b3;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.fields {
+  gap: 14px 16px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .fields {
+    gap: 12px;
+  }
+}

@@ -270,6 +270,7 @@ function AccountSidebar() {
 
 export interface AccountPageProps {
   title: string;
+  titleAddon?: ReactNode;
   children: ReactNode;
   showBack?: boolean;
   backTo?: string;
@@ -282,6 +283,7 @@ export interface AccountPageProps {
 
 export function AccountPage({
   title,
+  titleAddon,
   children,
   showBack = false,
   backTo,
@@ -317,7 +319,10 @@ export function AccountPage({
             active={!collapsed}
             onClick={toggleSidebar}
           />
-          <h2 className={styles.pageTitle}>{title}</h2>
+          <h2 className={`${styles.pageTitle} ${titleAddon ? styles.pageTitleWithAddon : ""}`}>
+            {titleAddon ? <span className={styles.pageTitleText}>{title}</span> : title}
+            {titleAddon ? <span className={styles.pageTitleAddon}>{titleAddon}</span> : null}
+          </h2>
         </div>
 
         <div className={styles.accountTools}>
@@ -381,7 +386,6 @@ export function AccountActionBar({ showBack = false, onBack, backLabel, children
           <Button
             appearance="back"
             size="sm"
-            leadingIcon={<Icon name="back-chevron" size={16} className={styles.backIcon} />}
             onClick={onBack}
           >
             {backLabel}

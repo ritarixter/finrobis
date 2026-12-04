@@ -1,0 +1,95 @@
+.emailConfirmationModal {
+  padding: 22px;
+}
+
+.emailConfirmationModal > header {
+  align-items: center;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.description {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 14px;
+  line-height: 20.3px;
+}
+
+.pendingPanel {
+  display: flex;
+  width: 100%;
+  padding: 12px;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-border, #383838);
+  border-radius: 8px;
+  background: #232323;
+}
+
+.pendingPanel > :first-child {
+  margin-top: 1px;
+  color: var(--ui-accent);
+}
+
+.pendingCopy {
+  min-width: 0;
+}
+
+.pendingCopy h3,
+.pendingCopy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18.85px;
+}
+
+.pendingCopy h3 {
+  padding-bottom: 3px;
+  color: var(--ui-text);
+  font-weight: 700;
+}
+
+.pendingCopy p {
+  color: var(--ui-text-secondary, #b3b3b3);
+  font-weight: 400;
+}
+
+.footer {
+  display: flex;
+  min-height: 60px;
+  padding-top: 20px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.footer > button {
+  height: 40px;
+  min-width: 74px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .emailConfirmationModal {
+    padding: 18px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .pendingPanel {
+    gap: 8px;
+  }
+
+  .pendingCopy p {
+    overflow-wrap: anywhere;
+  }
+}

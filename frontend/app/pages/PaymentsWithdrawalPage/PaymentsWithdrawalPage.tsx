@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { AccountPage } from "~/components/account";
 import { ActionButton, Button, FieldGrid, InputField, SelectField, Tabs, TextareaField } from "~/components/ui";
 import { useLang } from "~/hooks/useLang";
+import { WithdrawalCodeVerificationModal } from "./components/WithdrawalCodeVerificationModal";
+import { WithdrawalReviewModal } from "./components/WithdrawalReviewModal";
 import styles from "./PaymentsWithdrawalPage.module.scss";
 
 const availableBalance = 184250;
@@ -22,6 +24,8 @@ export function PaymentsWithdrawalPage() {
   const [grossAmount, setGrossAmount] = useState("");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [verificationOpen, setVerificationOpen] = useState(false);
 
   const numericGross = Number(grossAmount) || 0;
   const numericNet = Math.max(numericGross - platformFee, 0);
@@ -44,6 +48,13 @@ export function PaymentsWithdrawalPage() {
       : cryptoCurrency === "LTC"
         ? copy.cryptoWithdrawal.litecoinNetwork
         : copy.cryptoWithdrawal.ethereumMainnet;
+  const cryptoCurrencyNames: Record<string, string> = {
+    ETH: copy.cryptoWithdrawal.currencies.ethereum.split(" - ").slice(1).join(" - "),
+    BTC: copy.cryptoWithdrawal.currencies.bitcoin.split(" - ").slice(1).join(" - "),
+    USDT: copy.cryptoWithdrawal.currencies.tether.split(" - ").slice(1).join(" - "),
+    BCH: copy.cryptoWithdrawal.currencies.bitcoinCash.split(" - ").slice(1).join(" - "),
+    LTC: copy.cryptoWithdrawal.currencies.litecoin.split(" - ").slice(1).join(" - "),
+  };
 
   const actions = (
     <>
@@ -66,6 +77,40 @@ export function PaymentsWithdrawalPage() {
     { label: copy.expectedProcessingTime, value: copy.processingTimeValue },
     { label: copy.cutOffTime, value: copy.cutOffTimeValue },
   ];
+  const reviewRows = [
+    { label: copy.currency, value: content.pages.trades.currencies.euro },
+    { label: copy.transferMethod, value: copy.method },
+    { label: copy.beneficiary, value: copy.beneficiaryOption },
+    { label: copy.expectedAmountSent, value: amountValue(numericNet) },
+    { label: copy.platformFee, value: `${formatAmount(platformFee)} EUR` },
+    { label: copy.externalBankCharges, value: copy.noExternalCharges },
+    { label: copy.expectedProcessingTime, value: copy.processingTimeValue },
+    { label: copy.cutOffTime, value: copy.cutOffTimeValue },
+    { label: copy.reference, value: reference.trim() || "—" },
+    { label: copy.totalDeducted, value: amountValue(numericGross) },
+  ];
+  const cryptoReviewRows = [
+    { label: copy.currency, value: cryptoCurrencyNames[cryptoCurrency] || cryptoCurrency },
+    { label: copy.cryptoWithdrawal.network, value: cryptoNetwork },
+    { label: copy.cryptoWithdrawal.destinationAddress, value: copy.cryptoWithdrawal.reviewAddress },
+    {
+      label: copy.cryptoWithdrawal.amountToArrive,
+      value: `${formatCryptoAmount(numericCryptoNet)} ${cryptoSymbol}`,
+    },
+    {
+      label: copy.cryptoWithdrawal.networkFee,
+      value: `${formatCryptoAmount(networkFee)} ${cryptoSymbol}`,
+    },
+    {
+      label: copy.totalDeducted,
+      value: `${formatCryptoAmount(numericCryptoGross)} ${cryptoSymbol}`,
+    },
+  ];
+  const closeReview = useCallback(() => setReviewOpen(false), []);
+  const confirmWithdrawal = useCallback(() => {
+    setReviewOpen(false);
+    setVerificationOpen(true);
+  }, []);
 
   return (
     <AccountPage title={copy.title} showBack backTo={buildHref("/account/payments")} actions={actions}>
@@ -87,7 +132,14 @@ export function PaymentsWithdrawalPage() {
         </div>
 
         {withdrawalType === "crypto" ? (
-          <form className={styles.withdrawalForm} onSubmit={(event) => event.preventDefault()}>
+          <form
+            className={styles.withdrawalForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!cryptoAddress || numericCryptoGross <= 0) return;
+              setReviewOpen(true);
+            }}
+          >
             <FieldGrid columns={2} className={styles.cryptoFields}>
               <SelectField
                 id="withdrawal-crypto-currency"
@@ -181,7 +233,14 @@ export function PaymentsWithdrawalPage() {
             </FieldGrid>
           </form>
         ) : (
-          <form className={styles.withdrawalForm} onSubmit={(event) => event.preventDefault()}>
+          <form
+            className={styles.withdrawalForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!beneficiary || numericGross <= 0) return;
+              setReviewOpen(true);
+            }}
+          >
             <FieldGrid columns={2} className={styles.fields}>
               <SelectField
                 id="withdrawal-currency"
@@ -273,6 +332,18 @@ export function PaymentsWithdrawalPage() {
           </form>
         )}
       </section>
+      <WithdrawalReviewModal
+        open={reviewOpen}
+        rows={withdrawalType === "crypto" ? cryptoReviewRows : reviewRows}
+        labels={copy.review}
+        onClose={closeReview}
+        onConfirm={confirmWithdrawal}
+      />
+      <WithdrawalCodeVerificationModal
+        open={verificationOpen}
+        labels={copy.verification}
+        onClose={() => setVerificationOpen(false)}
+      />
     </AccountPage>
   );
 }

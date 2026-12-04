@@ -13,6 +13,7 @@ import styles from "./TradesPage.module.scss";
 type Currency = {
   code: string;
   icon?: string;
+  symbol?: string;
   balance: string;
 };
 
@@ -25,8 +26,12 @@ const cryptoCurrencies: Currency[] = [
 ];
 
 const fiatCurrencies: Currency[] = [
-  { code: "EUR", balance: "184 250,00" },
-  { code: "USD", balance: "0,00" },
+  { code: "EUR", symbol: "€", balance: "196 750,00" },
+  { code: "CHF", symbol: "Fr", balance: "46 820,40" },
+  { code: "USD", symbol: "$", balance: "99 810,75" },
+  { code: "GBP", symbol: "£", balance: "0,00" },
+  { code: "CAD", symbol: "C$", balance: "0,00" },
+  { code: "AUD", symbol: "A$", balance: "18 400,00" },
 ];
 
 const formatEuro = (value: number) =>
@@ -55,6 +60,18 @@ export function TradesPage() {
     { value: "LTC", label: copy.currencies.litecoin },
   ];
   const currencyName = (code: string) => currencyOptions.find((currency) => currency.value === code)?.label ?? code;
+  const balanceCurrencyName = (code: string) => {
+    const names: Record<string, keyof typeof copy.currencies> = {
+      EUR: "euro",
+      CHF: "swissFranc",
+      USD: "usDollar",
+      GBP: "britishPoundSterling",
+      CAD: "canadianDollar",
+      AUD: "australianDollar",
+    };
+    const nameKey = names[code];
+    return nameKey ? copy.currencies[nameKey] : currencyName(code);
+  };
   const numericSellAmount = Number(sellAmount) || 0;
   const hasSellAmount = sellAmount.trim().length > 0 && numericSellAmount > 0;
   const receiveAmount = useMemo(
@@ -271,11 +288,11 @@ export function TradesPage() {
                             <img src={currency.icon} alt="" aria-hidden="true" />
                           </span>
                         ) : (
-                          <span className={styles.fiatCurrencyIcon} aria-hidden="true">€</span>
+                          <span className={styles.fiatCurrencyIcon} aria-hidden="true">
+                            {currency.symbol ?? "€"}
+                          </span>
                         )}
-                        {currency.code === "EUR" ? copy.currencies.euro :
-                          currency.code === "USD" ? copy.currencies.usDollar :
-                            currencyName(currency.code)}
+                        {balanceCurrencyName(currency.code)}
                       </span>
                     </td>
                     <td>{currency.balance}</td>

@@ -115,11 +115,14 @@
 }
 
 .uiKit.back {
-  min-width: 94px;
-  min-height: 40px;
+  display: flex;
+  width: fit-content;
+  height: 40px;
   padding: 0 18px;
-  gap: 8px;
-  border: 1px solid #383838;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sds-size-space-200, 8px);
+  border: 1px solid var(--sds-color-border-default-tertiary, #383838);
   border-radius: 999px;
   background: transparent;
   color: #b3b3b3;

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AccountPage } from "~/components/account";
 import { ActionButton, DateField, InputField, SelectField, Tabs } from "~/components/ui";
 import { useLang } from "~/hooks/useLang";
+import { RequestNewMemberModal } from "./components/RequestNewMemberModal";
 import styles from "./YourAccountsPage.module.scss";
 
 const members = [
@@ -22,6 +23,7 @@ export function YourAccountsPage() {
   const [period, setPeriod] = useState("period");
   const [appliedFilters, setAppliedFilters] = useState({ email: "", from: "", to: "" });
   const [recordsPerPage, setRecordsPerPage] = useState("20");
+  const [requestNewMemberOpen, setRequestNewMemberOpen] = useState(false);
 
   const visibleMembers = useMemo(
     () =>
@@ -47,7 +49,7 @@ export function YourAccountsPage() {
   const applyFilters = () => setAppliedFilters({ email, from, to });
 
   return (
-    <AccountPage title={copy.title} showBack backTo={buildHref("/account/settings")}>
+    <AccountPage title={copy.headerTitle} titleAddon={copy.headerBadge} showBack backTo={buildHref("/account/settings")}>
       <section className={styles.membersCard} aria-labelledby="your-accounts-members-title">
         <header className={styles.cardHeader}>
           <h1 id="your-accounts-members-title">{copy.members}</h1>
@@ -103,7 +105,7 @@ export function YourAccountsPage() {
             <ActionButton appearance="primary" size="sm" onClick={applyFilters}>
               {copy.apply}
             </ActionButton>
-            <ActionButton appearance="outline" size="sm">
+            <ActionButton appearance="outline" size="sm" onClick={() => setRequestNewMemberOpen(true)}>
               {copy.requestNewMember}
             </ActionButton>
           </div>
@@ -124,19 +126,30 @@ export function YourAccountsPage() {
               {visibleMembers.map((member) => (
                 <tr key={member.email}>
                   <td>
+                    <span className={styles.mobileCellLabel}>{copy.timestamp}</span>
                     <span className={styles.timestampDate}>
                       {member.date.split("-").reverse().join(".")}
                     </span>
                     <span className={styles.timestampTime}>{member.time}</span>
                   </td>
-                  <td>{member.fullName}</td>
                   <td>
+                    <span className={styles.mobileCellLabel}>{copy.fullName}</span>
+                    <span>{member.fullName}</span>
+                  </td>
+                  <td>
+                    <span className={styles.mobileCellLabel}>{copy.email}</span>
                     <a className={styles.emailLink} href={`mailto:${member.email}`}>
                       {copy.exampleEmail}
                     </a>
                   </td>
-                  <td>{copy.exampleCompany}</td>
-                  <td>{copy.trader}</td>
+                  <td>
+                    <span className={styles.mobileCellLabel}>{copy.companyName}</span>
+                    <span>{copy.exampleCompany}</span>
+                  </td>
+                  <td>
+                    <span className={styles.mobileCellLabel}>{copy.roles}</span>
+                    <span>{copy.trader}</span>
+                  </td>
                 </tr>
               ))}
               {visibleMembers.length === 0 ? (
@@ -183,6 +196,10 @@ export function YourAccountsPage() {
           </div>
         </footer>
       </section>
+      <RequestNewMemberModal
+        open={requestNewMemberOpen}
+        onClose={() => setRequestNewMemberOpen(false)}
+      />
     </AccountPage>
   );
 }

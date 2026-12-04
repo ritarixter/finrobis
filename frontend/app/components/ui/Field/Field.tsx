@@ -139,7 +139,7 @@ export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement
   options: SelectOption[];
   placeholder?: string;
   fieldClassName?: string;
-  sizeVariant?: "standard" | "compact";
+  sizeVariant?: "standard" | "large" | "compact";
 }
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
@@ -171,7 +171,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
       helperText={helperText}
       error={error}
       action={action}
-      className={`${fieldClassName ?? ""} ${sizeVariant === "compact" ? styles.compactField : ""}`}
+      className={`${fieldClassName ?? ""} ${sizeVariant === "large" ? styles.largeField : ""} ${sizeVariant === "compact" ? styles.compactField : ""}`}
     >
       <div className={styles.control}>
         <select

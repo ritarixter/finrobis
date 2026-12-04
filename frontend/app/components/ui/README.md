@@ -48,8 +48,8 @@ import {
 - `LinkButton` and `SortButton`: inline references and table sorting.
 - `InputField`, `SelectField`, `TextareaField`, `DateField`: fluid-width
   labeled fields with helper, required, action, error, focus, hover, and
-  disabled states. `InputField` supports `sizeVariant="large"` and a compact
-  filter scale; `SelectField` also supports `sizeVariant="compact"`.
+  disabled states. `InputField` and `SelectField` support
+  `sizeVariant="large"` and a compact filter scale.
 - `FieldGrid`: responsive 1–3 column field layout; collapses to one column.
 - `Switch`: controlled or uncontrolled native checkbox with a visual switch.
 - `DropdownMenu` and `DropdownItem`: account/action menus. Menu header/items
@@ -61,10 +61,10 @@ import {
   controlled/uncontrolled values, and completion callback.
 - `Badge`: status tones matching pending, completed, failed, processing,
   reversed, rejected, verified, and available states.
-- `Modal`: responsive dialog with a required title, close icon and Close
-  button. Content is passed through `children`; the title icon and primary
-  action are optional. It traps focus, closes on Escape or overlay click, and
-  restores focus to the trigger.
+- `Modal`: responsive dialog with a required title and close icon. Content is
+  passed through `children`; the title icon, primary action, and custom footer
+  are optional. It traps focus, closes on Escape or overlay click, and restores
+  focus to the trigger.
 - `Icon`: typed registry backed by individual SVG files in
   `app/assets/ui-icons/`.
 

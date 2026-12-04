@@ -31,6 +31,7 @@ export interface ModalProps {
   children: ReactNode;
   onClose: () => void;
   titleIcon?: IconName | ReactElement;
+  footer?: ReactNode;
   action?: () => void;
   actionText?: ReactNode;
   actionDisabled?: boolean;
@@ -49,6 +50,7 @@ export function Modal({
   children,
   onClose,
   titleIcon,
+  footer,
   action,
   actionText,
   actionDisabled = false,
@@ -165,22 +167,24 @@ export function Modal({
 
         <div className={styles.content}>{children}</div>
 
-        <footer className={styles.footer}>
-          <Button appearance="secondary" size="md" onClick={onClose}>
-            {closeText}
-          </Button>
-          {action && actionText ? (
-            <Button
-              appearance="primary"
-              size="md"
-              disabled={actionDisabled}
-              loading={actionLoading}
-              onClick={action}
-            >
-              {actionText}
+        {footer ?? (
+          <footer className={styles.footer}>
+            <Button appearance="secondary" size="md" onClick={onClose}>
+              {closeText}
             </Button>
-          ) : null}
-        </footer>
+            {action && actionText ? (
+              <Button
+                appearance="primary"
+                size="md"
+                disabled={actionDisabled}
+                loading={actionLoading}
+                onClick={action}
+              >
+                {actionText}
+              </Button>
+            ) : null}
+          </footer>
+        )}
       </div>
     </div>,
     document.body
