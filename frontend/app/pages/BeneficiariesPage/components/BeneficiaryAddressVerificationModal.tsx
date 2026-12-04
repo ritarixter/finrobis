@@ -61,21 +61,38 @@ export function BeneficiaryAddressVerificationModal({
       maxWidth={720}
       className={styles.verificationModal}
       footerClassName={styles.footer}
-      footer={(
+      footer={
         <>
-          <Button appearance="secondary" size="md" className={styles.resendButton} onClick={() => undefined}>
+          <Button
+            appearance="secondary"
+            size="md"
+            className={styles.resendButton}
+            onClick={() => undefined}
+          >
             {labels.resend}
           </Button>
-          <Button appearance="primary" size="md" className={styles.submitButton} disabled={code.length !== 6} onClick={handleSubmit}>
+          <Button
+            appearance="primary"
+            size="md"
+            className={styles.submitButton}
+            disabled={code.length !== 6}
+            onClick={handleSubmit}
+          >
             {labels.submit}
           </Button>
         </>
-      )}
+      }
     >
       <div className={styles.content}>
         <div className={styles.codePanel}>
           <p className={styles.description}>{labels.description}</p>
-          <CodeInput length={6} value={code} onChange={setCode} ariaLabel={labels.codeInput} className={styles.codeInput} />
+          <CodeInput
+            length={6}
+            value={code}
+            onChange={setCode}
+            ariaLabel={labels.codeInput}
+            className={styles.codeInput}
+          />
           <p className={styles.timer}>
             <span>{labels.timeLeft}</span>
             <strong>00:{String(secondsLeft).padStart(2, "0")}</strong>

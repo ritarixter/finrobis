@@ -50,7 +50,8 @@ export function AddBeneficiaryBankAccountModal({
   title?: string;
 }) {
   const [account, setAccount] = useState<NewBankAccount>(initialValue ?? emptyAccount);
-  const update = (key: keyof NewBankAccount) =>
+  const update =
+    (key: keyof NewBankAccount) =>
     (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       setAccount((current) => ({ ...current, [key]: event.target.value }));
     };
@@ -71,7 +72,9 @@ export function AddBeneficiaryBankAccountModal({
   ];
 
   function save() {
-    const form = document.getElementById("add-beneficiary-bank-account-form") as HTMLFormElement | null;
+    const form = document.getElementById(
+      "add-beneficiary-bank-account-form"
+    ) as HTMLFormElement | null;
     if (!form?.reportValidity()) return;
     onSave(account);
     setAccount(emptyAccount);
@@ -100,17 +103,89 @@ export function AddBeneficiaryBankAccountModal({
       >
         <p className={styles.hint}>{copy.hint}</p>
         <FieldGrid columns={2} className={styles.fields}>
-          <InputField label={copy.nickname} placeholder={copy.placeholder} required value={account.nickname} onChange={update("nickname")} />
-          <InputField label={copy.beneficiaryName} placeholder={copy.placeholder} required value={account.beneficiaryName} onChange={update("beneficiaryName")} />
-          <InputField fieldClassName={styles.fullWidth} label={copy.beneficiaryAddress} placeholder={copy.placeholder} required value={account.beneficiaryAddress} onChange={update("beneficiaryAddress")} />
-          <SelectField fieldClassName={styles.fullWidth} label={copy.beneficiaryCountry} required value={account.beneficiaryCountry} onChange={update("beneficiaryCountry")} options={countryOptions} placeholder={copy.selectCountry} />
-          <InputField label={copy.bankName} placeholder={copy.placeholder} required value={account.bankName} onChange={update("bankName")} />
-          <InputField label={copy.swift} placeholder={copy.placeholder} required value={account.swift} onChange={update("swift")} />
-          <InputField fieldClassName={styles.fullWidth} label={copy.bankAddress} placeholder={copy.placeholder} required value={account.bankAddress} onChange={update("bankAddress")} />
-          <SelectField label={copy.bankCountry} required value={account.bankCountry} onChange={update("bankCountry")} options={countryOptions} placeholder={copy.selectCountry} />
-          <SelectField label={copy.currency} required value={account.currency} onChange={update("currency")} options={currencyOptions} />
-          <InputField fieldClassName={styles.fullWidth} label={copy.iban} placeholder={copy.placeholder} required value={account.iban} onChange={update("iban")} />
-          <TextareaField fieldClassName={styles.fullWidth} label={copy.additionalInfo} value={account.additionalInfo} onChange={update("additionalInfo")} rows={3} />
+          <InputField
+            label={copy.nickname}
+            placeholder={copy.placeholder}
+            required
+            value={account.nickname}
+            onChange={update("nickname")}
+          />
+          <InputField
+            label={copy.beneficiaryName}
+            placeholder={copy.placeholder}
+            required
+            value={account.beneficiaryName}
+            onChange={update("beneficiaryName")}
+          />
+          <InputField
+            fieldClassName={styles.fullWidth}
+            label={copy.beneficiaryAddress}
+            placeholder={copy.placeholder}
+            required
+            value={account.beneficiaryAddress}
+            onChange={update("beneficiaryAddress")}
+          />
+          <SelectField
+            fieldClassName={styles.fullWidth}
+            label={copy.beneficiaryCountry}
+            required
+            value={account.beneficiaryCountry}
+            onChange={update("beneficiaryCountry")}
+            options={countryOptions}
+            placeholder={copy.selectCountry}
+          />
+          <InputField
+            label={copy.bankName}
+            placeholder={copy.placeholder}
+            required
+            value={account.bankName}
+            onChange={update("bankName")}
+          />
+          <InputField
+            label={copy.swift}
+            placeholder={copy.placeholder}
+            required
+            value={account.swift}
+            onChange={update("swift")}
+          />
+          <InputField
+            fieldClassName={styles.fullWidth}
+            label={copy.bankAddress}
+            placeholder={copy.placeholder}
+            required
+            value={account.bankAddress}
+            onChange={update("bankAddress")}
+          />
+          <SelectField
+            label={copy.bankCountry}
+            required
+            value={account.bankCountry}
+            onChange={update("bankCountry")}
+            options={countryOptions}
+            placeholder={copy.selectCountry}
+          />
+          <SelectField
+            label={copy.currency}
+            required
+            value={account.currency}
+            onChange={update("currency")}
+            options={currencyOptions}
+          />
+          <InputField
+            fieldClassName={styles.fullWidth}
+            label={copy.iban}
+            placeholder={copy.placeholder}
+            required
+            value={account.iban}
+            onChange={update("iban")}
+          />
+          <TextareaField
+            fieldClassName={styles.fullWidth}
+            label={copy.additionalInfo}
+            value={account.additionalInfo}
+            onChange={update("additionalInfo")}
+            rows={3}
+          />
         </FieldGrid>
       </form>
     </Modal>

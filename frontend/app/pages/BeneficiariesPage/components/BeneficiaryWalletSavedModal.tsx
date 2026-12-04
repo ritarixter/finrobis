@@ -24,7 +24,9 @@ export function BeneficiaryWalletSavedModal({
   onClose,
 }: BeneficiaryWalletSavedModalProps) {
   const endDate = coolingOffEnds
-    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(coolingOffEnds)
+    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+        coolingOffEnds
+      )
     : "—";
 
   return (
@@ -37,13 +39,13 @@ export function BeneficiaryWalletSavedModal({
       maxWidth={720}
       className={styles.walletSavedModal}
       footerClassName={styles.footer}
-      footer={(
+      footer={
         <>
           <Button appearance="primary" size="md" onClick={onClose}>
             {labels.done}
           </Button>
         </>
-      )}
+      }
     >
       <div className={styles.content}>
         <div className={styles.coolingOffPanel}>

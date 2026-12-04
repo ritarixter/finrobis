@@ -85,7 +85,6 @@ import metrics1Icon from "../assets/images/icons/metrics_1.svg";
 import dollarUSDCIcon from "../assets/images/icons/dollar_USDC.svg";
 import usdtIcon from "../assets/images/icons/USDT.svg";
 import otherIcon from "../assets/images/icons/other.svg";
-import successIcon from "../assets/images/icons/success.svg";
 import timesIcon from "../assets/images/icons/times.svg";
 import nutsIcon from "../assets/images/icons/nuts.svg";
 import nutsTimeIcon from "../assets/images/icons/nuts_time.svg";
@@ -146,7 +145,6 @@ import custodyMpcVaultsCard3Image from "../assets/images/custody/cardss_3.png";
 import custodyMpcVaultsCard4Image from "../assets/images/custody/cardss_4.png";
 import whoWeServeCustodyWalletImage from "../assets/images/custody/wallet.png";
 import whoWeServeCustodyChartImage from "../assets/images/custody/chart.png";
-import whoWeServeCustodyArchitecture1Image from "../assets/images/custody/Architecture_1.png";
 import whoWeServeCustodyArchitecture2Image from "../assets/images/custody/Architecture_2.png";
 import whoWeServeCustodyArchitecture3Image from "../assets/images/custody/Architecture_3.png";
 import whoWeServeCustodyArchitecture4Image from "../assets/images/custody/Architecture_4.png";
@@ -193,9 +191,6 @@ import companyCareersCulture5Image from "../assets/images/companyaboutpage/our_w
 import companyCareersCulture6Image from "../assets/images/companyaboutpage/our_work_culture6.png";
 import companyAboutMissionImage from "../assets/images/companyaboutpage/ourmission.png";
 import apiSecurityCard1Image from "../assets/images/custody/Architecture_1.png";
-import apiSecurityCard2Image from "../assets/images/custody/cards_1.png";
-import apiSecurityCard3Image from "../assets/images/whoweserve/segments_5.png";
-import apiSecurityCard4Image from "../assets/images/whoweserve/solutions_5.png";
 import arrow2Icon from "../assets/images/icons/arrow_2.svg";
 import globalIcon from "../assets/images/icons/global.svg";
 import flatIcon from "../assets/images/icons/flat.svg";
@@ -245,6 +240,399 @@ export const content_en = {
         creditFeeFixed: "Credit Fee Fixed",
         debitFeePercent: "Debit Fee %",
         debitFeeFixed: "Debit Fee Fixed",
+      },
+    },
+    accountInformation: {
+      title: "Information",
+      status: {
+        title: "Service status",
+        description: "Live availability of Finorbis services",
+        updated: "Updated 2 min ago",
+        states: {
+          operational: "Operational",
+          delayed: "Delayed",
+        },
+        items: [
+          {
+            key: "trading",
+            name: "Trading",
+            description: "Quotes and conversions",
+            state: "operational",
+          },
+          {
+            key: "fiat",
+            name: "Fiat payments",
+            description: "SEPA and SWIFT transfers",
+            state: "operational",
+          },
+          {
+            key: "crypto",
+            name: "Crypto payments",
+            description: "Bitcoin withdrawals may take longer due to network load",
+            state: "delayed",
+          },
+          {
+            key: "api",
+            name: "API",
+            description: "REST and WebSocket access",
+            state: "operational",
+          },
+        ],
+      },
+      processing: {
+        title: "Processing times & cut-offs",
+        description: "Requests received after the cut-off are processed on the next business day.",
+        columns: {
+          method: "Method",
+          processing: "Processing time",
+          cutOff: "Cut-off (CET)",
+        },
+        rows: [
+          { method: "SEPA Credit Transfer", processing: "Same business day", cutOff: "15:00" },
+          { method: "SEPA Instant", processing: "Within seconds", cutOff: "24/7" },
+          { method: "SWIFT", processing: "1–3 business days", cutOff: "14:00" },
+          {
+            method: "Crypto withdrawals",
+            processing: "After required network confirmations",
+            cutOff: "24/7",
+          },
+          { method: "Trades", processing: "Instant settlement", cutOff: "24/7" },
+        ],
+      },
+      limits: {
+        title: "Account limits",
+        description: "Current usage of your account limits",
+        usedTemplate: "{used} of {limit} used",
+        items: [
+          {
+            key: "dailyWithdrawal",
+            label: "Daily withdrawal",
+            used: "45 000,00 EUR",
+            limit: "250 000,00 EUR",
+            percent: 18,
+          },
+          {
+            key: "monthlyTrading",
+            label: "Monthly trading volume",
+            used: "1 850 000,00 EUR",
+            limit: "5 000 000,00 EUR",
+            percent: 37,
+          },
+          {
+            key: "singleTrade",
+            label: "Single trade",
+            used: "0,00 EUR",
+            limit: "1 000 000,00 EUR",
+            percent: 0,
+          },
+        ],
+        hint: "Need higher limits? Your account manager can review them.",
+        contactSupport: "Contact support",
+      },
+      notices: {
+        title: "Notices",
+        description: "Product updates and planned maintenance",
+        items: [
+          {
+            date: "02.12.2026",
+            tag: "Maintenance",
+            title: "Scheduled maintenance on 07.12.2026",
+            text: "Trading will be unavailable from 02:00 to 03:00 CET. Deposits and withdrawals are not affected.",
+          },
+          {
+            date: "25.11.2026",
+            tag: "Product",
+            title: "USDT on Tron (TRC-20) is now available",
+            text: "You can now deposit and withdraw USDT on the Tron network in addition to Ethereum (ERC-20).",
+          },
+          {
+            date: "18.11.2026",
+            tag: "Legal",
+            title: "Updated Terms of Use",
+            text: "The updated Terms of Use apply from 01.01.2027. Please review the changes in the documents section.",
+          },
+        ],
+      },
+      documents: {
+        title: "Documents",
+        description: "Key documents for your account",
+        open: "Open",
+        items: [
+          {
+            key: "terms",
+            title: "Terms of Use",
+            description: "Rules for using your Finorbis account",
+            to: "/account/terms",
+          },
+          {
+            key: "privacy",
+            title: "Privacy Policy",
+            description: "How we process your personal data",
+            to: "/account/privacy",
+          },
+          {
+            key: "fees",
+            title: "Fee schedule",
+            description: "Trading, deposit and withdrawal fees",
+            to: "/account/settings",
+          },
+          {
+            key: "regulatory",
+            title: "Regulatory information",
+            description: "Licences and supervisory authority",
+            to: "/regulatory-information",
+          },
+        ],
+      },
+      faq: {
+        title: "Frequently asked questions",
+        items: [
+          {
+            question: "How long does a fiat withdrawal take?",
+            answer:
+              "SEPA Credit Transfers submitted before 15:00 CET are sent on the same business day. SWIFT transfers usually arrive within 1–3 business days, depending on the receiving bank.",
+          },
+          {
+            question: "Why is a new beneficiary not available immediately?",
+            answer:
+              "Every new bank account or wallet address goes through verification and a 24-hour cooling-off period. This protects your funds if your account is compromised.",
+          },
+          {
+            question: "How is the exchange rate for a trade calculated?",
+            answer:
+              "You receive a firm quote that includes the spread. The quote is valid for 30 seconds; after confirmation the trade settles instantly at the quoted rate.",
+          },
+          {
+            question: "Can I add team members to my account?",
+            answer:
+              "Yes. Account owners can request new members under Account Settings → Your Accounts. Each member gets their own login and role.",
+          },
+          {
+            question: "Where can I download account statements?",
+            answer:
+              "Go to History → Statement, choose a period and export the statement as PDF or CSV.",
+          },
+        ],
+      },
+    },
+    accountProfile: {
+      title: "Profile",
+      summary: {
+        verified: "Verified",
+        role: "Account owner",
+        accountId: "Account ID",
+        memberSince: "Member since",
+        memberSinceValue: "March 2025",
+        lastLogin: "Last login",
+        lastLoginValue: "04.12.2026, 09:14 CET",
+        company: "Company",
+        companyValue: "Example Company",
+      },
+      personal: {
+        title: "Personal details",
+        description: "Used for login, notifications and communication with you.",
+        firstName: "First Name",
+        lastName: "Last Name",
+        email: "Email",
+        emailHint: "Changing the email requires confirmation via the new address.",
+        phone: "Phone Number",
+        phonePlaceholder: "+49 000 0000000",
+        language: "Preferred language",
+        languages: [
+          { value: "en", label: "English" },
+          { value: "de", label: "Deutsch" },
+        ],
+        timezone: "Time zone",
+        timezones: [
+          { value: "Europe/Berlin", label: "CET — Berlin, Zurich, Vienna" },
+          { value: "Europe/London", label: "GMT — London" },
+          { value: "UTC", label: "UTC" },
+          { value: "America/New_York", label: "EST — New York" },
+        ],
+        save: "Save",
+        saved: "Changes saved",
+      },
+      security: {
+        title: "Security",
+        description: "Protect access to your account",
+        password: "Password",
+        passwordHint: "Last changed 3 months ago",
+        changePassword: "Change password",
+        twoFactor: "Two-factor authentication",
+        twoFactorHint: "Code from an authenticator app at every login",
+        withdrawalConfirmation: "Confirm withdrawals by email",
+        withdrawalConfirmationHint: "Extra confirmation for every withdrawal",
+        enabled: "Enabled",
+        disabled: "Disabled",
+      },
+      passwordModal: {
+        title: "Change password",
+        current: "Current password",
+        next: "New password",
+        nextHint: "At least 12 characters, including a number and a symbol.",
+        confirm: "Repeat new password",
+        mismatch: "Passwords do not match.",
+        tooShort: "Use at least 12 characters, including a number and a symbol.",
+        cancel: "Cancel",
+        submit: "Update password",
+        close: "Close",
+        success: "Password updated",
+      },
+      notifications: {
+        title: "Notifications",
+        description: "Choose which emails you receive",
+        items: [
+          { key: "trades", label: "Trade confirmations", defaultEnabled: true },
+          { key: "payments", label: "Deposits and withdrawals", defaultEnabled: true },
+          { key: "security", label: "New login alerts", defaultEnabled: true },
+          { key: "product", label: "Product news and updates", defaultEnabled: false },
+        ],
+      },
+      sessions: {
+        title: "Active sessions",
+        description: "Devices currently signed in to your account",
+        current: "This device",
+        signOut: "Sign out",
+        signOutAll: "Sign out other sessions",
+        empty: "No other active sessions.",
+        items: [
+          {
+            id: "s1",
+            device: "Chrome on Windows",
+            location: "Zurich, Switzerland",
+            lastActive: "Active now",
+            current: true,
+          },
+          {
+            id: "s2",
+            device: "Safari on iPhone",
+            location: "Zurich, Switzerland",
+            lastActive: "2 hours ago",
+            current: false,
+          },
+          {
+            id: "s3",
+            device: "Firefox on macOS",
+            location: "Berlin, Germany",
+            lastActive: "3 days ago",
+            current: false,
+          },
+        ],
+      },
+    },
+    accountSupport: {
+      title: "Support",
+      newRequest: "New request",
+      channels: {
+        title: "Contact us",
+        items: [
+          {
+            key: "email",
+            title: "Email",
+            value: "[Support email]",
+            hint: "Reply within 1 business day",
+          },
+          {
+            key: "phone",
+            title: "Phone",
+            value: "[Support phone number]",
+            hint: "Mon–Fri, 09:00–18:00 CET",
+          },
+          {
+            key: "manager",
+            title: "Account manager",
+            value: "[Account manager name]",
+            hint: "Limits, onboarding and corporate requests",
+          },
+        ],
+      },
+      form: {
+        title: "Create a request",
+        description: "Describe your question and we will reply by email.",
+        topic: "Topic",
+        topicPlaceholder: "Select a topic",
+        topics: [
+          { value: "trading", label: "Trading" },
+          { value: "deposits", label: "Deposits" },
+          { value: "withdrawals", label: "Withdrawals" },
+          { value: "beneficiaries", label: "Beneficiaries" },
+          { value: "account", label: "Account & verification" },
+          { value: "technical", label: "Technical issue" },
+          { value: "other", label: "Other" },
+        ],
+        priority: "Priority",
+        priorities: [
+          { value: "normal", label: "Normal" },
+          { value: "high", label: "High" },
+          { value: "urgent", label: "Urgent" },
+        ],
+        subject: "Subject",
+        subjectPlaceholder: "Short summary of your request",
+        reference: "Related reference",
+        referencePlaceholder: "Trade, deposit or withdrawal reference",
+        message: "Message",
+        messagePlaceholder: "Describe what happened and what you expected.",
+        submit: "Send request",
+      },
+      success: {
+        title: "Request sent",
+        text: "Your request {id} has been created. We will reply to your email within 1 business day.",
+        done: "Done",
+      },
+      requests: {
+        title: "Your requests",
+        description: "History of your support requests",
+        columns: {
+          id: "Request",
+          subject: "Subject",
+          topic: "Topic",
+          updated: "Last update",
+          status: "Status",
+        },
+        statuses: {
+          open: "Open",
+          waiting: "Awaiting your reply",
+          resolved: "Resolved",
+        },
+        justNow: "Just now",
+        rows: [
+          {
+            id: "SR-1042",
+            subject: "SWIFT transfer not received",
+            topic: "withdrawals",
+            updated: "03.12.2026",
+            status: "waiting",
+          },
+          {
+            id: "SR-1031",
+            subject: "Increase daily withdrawal limit",
+            topic: "account",
+            updated: "28.11.2026",
+            status: "open",
+          },
+          {
+            id: "SR-0987",
+            subject: "Quote expired during confirmation",
+            topic: "trading",
+            updated: "14.11.2026",
+            status: "resolved",
+          },
+        ],
+      },
+      help: {
+        title: "Quick answers",
+        description: "Most questions are answered in the Information section.",
+        links: [
+          { label: "Processing times & cut-offs", to: "/account/information" },
+          { label: "Frequently asked questions", to: "/account/information" },
+          { label: "Fee schedule", to: "/account/settings" },
+        ],
+        responseTitle: "Response times",
+        response: [
+          { priority: "Urgent", time: "within 2 hours" },
+          { priority: "High", time: "within 4 hours" },
+          { priority: "Normal", time: "within 1 business day" },
+        ],
       },
     },
     yourAccounts: {
@@ -322,9 +710,12 @@ export const content_en = {
         ethereum: "Ethereum (ERC-20)",
         maskedAddress: "[Masked address]",
       },
-      availableAfterVerification: "Available for withdrawals after verification and the 24-hour cooling-off period.",
-      unavailableAfterConfirmations: "Unavailable for withdrawals for 24 hours after the required confirmations.",
-      unavailableUntilEmailConfirmation: "Unavailable for withdrawals until email confirmation and the required confirmations are complete.",
+      availableAfterVerification:
+        "Available for withdrawals after verification and the 24-hour cooling-off period.",
+      unavailableAfterConfirmations:
+        "Unavailable for withdrawals for 24 hours after the required confirmations.",
+      unavailableUntilEmailConfirmation:
+        "Unavailable for withdrawals until email confirmation and the required confirmations are complete.",
       addBankAccount: {
         title: "Add Beneficiary Bank Account",
         editTitle: "Edit Beneficiary Bank Account",
@@ -353,7 +744,12 @@ export const content_en = {
           unitedStates: "United States",
           other: "Other",
         },
-        currencies: { eur: "EUR - Euro", usd: "USD - US Dollar", gbp: "GBP - Pound Sterling", chf: "CHF - Swiss Franc" },
+        currencies: {
+          eur: "EUR - Euro",
+          usd: "USD - US Dollar",
+          gbp: "GBP - Pound Sterling",
+          chf: "CHF - Swiss Franc",
+        },
       },
       addWalletAddressModal: {
         title: "Add Beneficiary Wallet Address",
@@ -388,14 +784,16 @@ export const content_en = {
           title: "Confirm via email",
           description: "Confirm the new withdrawal address using your verified email.",
           pendingTitle: "Confirmation pending",
-          pendingDescription: "The address remains unavailable until email confirmation is complete. The 24-hour cooling-off period starts after the required confirmations.",
+          pendingDescription:
+            "The address remains unavailable until email confirmation is complete. The 24-hour cooling-off period starts after the required confirmations.",
           done: "Done",
           close: "Close email confirmation",
         },
         walletAddressSaved: {
           title: "Wallet address saved",
           coolingOffTitle: "Cooling-off period",
-          coolingOffDescription: "This address will be unavailable for withdrawals for 24 hours after confirmation. Any required ownership verification must also be completed.",
+          coolingOffDescription:
+            "This address will be unavailable for withdrawals for 24 hours after confirmation. Any required ownership verification must also be completed.",
           network: "Network",
           walletAddress: "Wallet address",
           coolingOffEnds: "Cooling-off period ends",
@@ -439,7 +837,8 @@ export const content_en = {
         currentAddress: "Current deposit address",
         addressPlaceholder: "[Active address for the selected asset and network]",
         sendOnly: "Send only {currency} using {network} to this address.",
-        pending: "Your deposit is pending until network confirmations and checks are complete. Deposits sent on the wrong network are not automatically credited and recovery is not guaranteed.",
+        pending:
+          "Your deposit is pending until network confirmations and checks are complete. Deposits sent on the wrong network are not automatically credited and recovery is not guaranteed.",
       },
       currencies: { euro: "EUR - Euro", usDollar: "USD - US Dollar" },
       amount: "Deposit Amount",

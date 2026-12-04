@@ -52,16 +52,26 @@ export function WithdrawalCodeVerificationModal({
       maxWidth={510}
       className={styles.verificationModal}
       footerClassName={styles.footer}
-      footer={(
+      footer={
         <>
-          <Button appearance="secondary" size="md" className={styles.resendButton} onClick={() => undefined}>
+          <Button
+            appearance="secondary"
+            size="md"
+            className={styles.resendButton}
+            onClick={() => undefined}
+          >
             {labels.resend}
           </Button>
-          <Button appearance="primary" size="md" className={styles.submitButton} onClick={() => undefined}>
+          <Button
+            appearance="primary"
+            size="md"
+            className={styles.submitButton}
+            onClick={() => undefined}
+          >
             {labels.submit}
           </Button>
         </>
-      )}
+      }
     >
       <div className={styles.content}>
         <p className={styles.description}>{labels.description}</p>

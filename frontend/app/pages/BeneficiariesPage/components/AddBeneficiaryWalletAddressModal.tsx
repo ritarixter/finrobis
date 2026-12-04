@@ -121,7 +121,9 @@ export function AddBeneficiaryWalletAddressModal({
             label={copy.network}
             required
             value={wallet.network}
-            onChange={(event) => setWallet((current) => ({ ...current, network: event.target.value }))}
+            onChange={(event) =>
+              setWallet((current) => ({ ...current, network: event.target.value }))
+            }
             options={networkOptions}
           />
           <InputField
@@ -144,7 +146,9 @@ export function AddBeneficiaryWalletAddressModal({
                 setWallet((current) => ({
                   ...current,
                   walletType,
-                  ...(walletType !== "HOSTED_WALLET" ? { beneficiaryName: "", walletProvider: "" } : {}),
+                  ...(walletType !== "HOSTED_WALLET"
+                    ? { beneficiaryName: "", walletProvider: "" }
+                    : {}),
                 }));
               }}
               options={[
@@ -153,25 +157,25 @@ export function AddBeneficiaryWalletAddressModal({
                 { value: "SELF_HOSTED_WALLET", label: copy.travelRule.walletTypes.selfHosted },
               ]}
             />
-          {wallet.walletType === "HOSTED_WALLET" ? (
-            <>
-              <InputField
-                sizeVariant="large"
-                label={copy.travelRule.beneficiaryName}
-                required
-                value={wallet.beneficiaryName ?? ""}
-                onChange={update("beneficiaryName")}
-              />
-              <InputField
-                sizeVariant="large"
-                label={copy.travelRule.walletProvider}
-                required
-                value={wallet.walletProvider ?? ""}
-                onChange={update("walletProvider")}
-                fieldClassName={styles.walletProviderField}
-              />
-            </>
-          ) : null}
+            {wallet.walletType === "HOSTED_WALLET" ? (
+              <>
+                <InputField
+                  sizeVariant="large"
+                  label={copy.travelRule.beneficiaryName}
+                  required
+                  value={wallet.beneficiaryName ?? ""}
+                  onChange={update("beneficiaryName")}
+                />
+                <InputField
+                  sizeVariant="large"
+                  label={copy.travelRule.walletProvider}
+                  required
+                  value={wallet.walletProvider ?? ""}
+                  onChange={update("walletProvider")}
+                  fieldClassName={styles.walletProviderField}
+                />
+              </>
+            ) : null}
           </FieldGrid>
         </div>
       </form>

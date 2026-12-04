@@ -125,7 +125,9 @@ export function AccountSettingsPage() {
         </section>
 
         <section className={styles.feesCard} aria-labelledby="account-settings-fees">
-          <h1 id="account-settings-fees" className={styles.cardTitle}>{copy.fees}</h1>
+          <h1 id="account-settings-fees" className={styles.cardTitle}>
+            {copy.fees}
+          </h1>
           <h2 className={styles.feeGroupTitle}>{copy.trading}</h2>
           <div className={styles.tableScroller}>
             <table className={styles.feeTable}>

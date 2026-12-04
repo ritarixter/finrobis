@@ -51,10 +51,18 @@
   font-size: 11px;
 }
 
-.currencyField { grid-area: currency; }
-.amountField { grid-area: amount; }
-.summaryField { grid-area: summary; }
-.methodField { grid-area: method; }
+.currencyField {
+  grid-area: currency;
+}
+.amountField {
+  grid-area: amount;
+}
+.summaryField {
+  grid-area: summary;
+}
+.methodField {
+  grid-area: method;
+}
 
 .cryptoAddress {
   margin-top: 20px;
@@ -237,9 +245,13 @@
 }
 
 @media (max-width: 620px) {
-  .depositCard { padding: 16px; }
+  .depositCard {
+    padding: 16px;
+  }
 
-  .cardHeader { gap: 8px; }
+  .cardHeader {
+    gap: 8px;
+  }
 
   .fields {
     grid-template-areas:

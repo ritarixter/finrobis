@@ -29,7 +29,11 @@ export function PaymentsDepositPage() {
       <ActionButton appearance="primary" icon="download">
         {content.pages.trades.actions.deposit}
       </ActionButton>
-      <ActionButton appearance="outline" icon="upload" onClick={() => void navigate("/account/payments/withdrawal")}>
+      <ActionButton
+        appearance="outline"
+        icon="upload"
+        onClick={() => void navigate("/account/payments/withdrawal")}
+      >
         {content.pages.trades.actions.withdraw}
       </ActionButton>
     </>
@@ -44,18 +48,19 @@ export function PaymentsDepositPage() {
     { label: instructions.iban, value: instructions.ibanValue },
     { label: instructions.processingTime, value: instructions.processingTimeValue },
   ];
-  const currencies = currencyType === "fiat"
-    ? [
-        { value: "EUR", label: copy.currencies.euro },
-        { value: "USD", label: copy.currencies.usDollar },
-      ]
-    : [
-        { value: "BTC", label: copy.cryptoCurrencies.bitcoin },
-        { value: "ETH", label: copy.cryptoCurrencies.ethereum },
-        { value: "USDT", label: copy.cryptoCurrencies.tether },
-        { value: "BCH", label: copy.cryptoCurrencies.bitcoinCash },
-        { value: "LTC", label: copy.cryptoCurrencies.litecoin },
-      ];
+  const currencies =
+    currencyType === "fiat"
+      ? [
+          { value: "EUR", label: copy.currencies.euro },
+          { value: "USD", label: copy.currencies.usDollar },
+        ]
+      : [
+          { value: "BTC", label: copy.cryptoCurrencies.bitcoin },
+          { value: "ETH", label: copy.cryptoCurrencies.ethereum },
+          { value: "USDT", label: copy.cryptoCurrencies.tether },
+          { value: "BCH", label: copy.cryptoCurrencies.bitcoinCash },
+          { value: "LTC", label: copy.cryptoCurrencies.litecoin },
+        ];
 
   const handleCurrencyTypeChange = (nextType: string) => {
     if (nextType !== "fiat" && nextType !== "crypto") return;
@@ -70,13 +75,14 @@ export function PaymentsDepositPage() {
   };
 
   const cryptoDeposit = copy.cryptoDeposit;
-  const network = currency === "BTC"
-    ? cryptoDeposit.bitcoinNetwork
-    : currency === "BCH"
-      ? cryptoDeposit.bitcoinCashNetwork
-      : currency === "LTC"
-        ? cryptoDeposit.litecoinNetwork
-        : cryptoDeposit.ethereumMainnet;
+  const network =
+    currency === "BTC"
+      ? cryptoDeposit.bitcoinNetwork
+      : currency === "BCH"
+        ? cryptoDeposit.bitcoinCashNetwork
+        : currency === "LTC"
+          ? cryptoDeposit.litecoinNetwork
+          : cryptoDeposit.ethereumMainnet;
   const sendOnly = cryptoDeposit.sendOnly
     .replace("{currency}", currency)
     .replace("{network}", network);
@@ -85,7 +91,9 @@ export function PaymentsDepositPage() {
     <AccountPage title={copy.title} showBack backTo="/account/payments" actions={actions}>
       <section className={styles.depositCard} aria-labelledby="deposit-heading">
         <div className={styles.cardHeader}>
-          <h1 id="deposit-heading" className={styles.cardTitle}>{copy.title}</h1>
+          <h1 id="deposit-heading" className={styles.cardTitle}>
+            {copy.title}
+          </h1>
           <Tabs
             items={[
               { value: "crypto", label: copy.currencyTypes.crypto },
@@ -108,7 +116,9 @@ export function PaymentsDepositPage() {
                   required
                   value={currency}
                   onChange={(event) => setCurrency(event.target.value)}
-                  options={currencies.filter((option) => option.value !== "EUR" && option.value !== "USD")}
+                  options={currencies.filter(
+                    (option) => option.value !== "EUR" && option.value !== "USD"
+                  )}
                   fieldClassName={`${styles.field} ${styles.cryptoCurrencyField}`}
                 />
                 <SelectField
@@ -147,7 +157,9 @@ export function PaymentsDepositPage() {
                   required
                   value={currency}
                   onChange={(event) => setCurrency(event.target.value)}
-                  options={currencies.filter((option) => option.value === "EUR" || option.value === "USD")}
+                  options={currencies.filter(
+                    (option) => option.value === "EUR" || option.value === "USD"
+                  )}
                   fieldClassName={`${styles.field} ${styles.currencyField}`}
                 />
                 <InputField

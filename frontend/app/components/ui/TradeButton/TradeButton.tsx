@@ -4,7 +4,10 @@ import styles from "./TradeButton.module.scss";
 
 export type TradeButtonVariant = "standard" | "compact";
 
-export interface TradeButtonProps extends Omit<ButtonProps, "appearance" | "size" | "trailingIcon"> {
+export interface TradeButtonProps extends Omit<
+  ButtonProps,
+  "appearance" | "size" | "trailingIcon"
+> {
   variant?: TradeButtonVariant;
 }
 

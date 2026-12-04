@@ -13,8 +13,14 @@ import styles from "./BeneficiariesPage.module.scss";
 import { BeneficiaryAddressVerificationModal } from "./components/BeneficiaryAddressVerificationModal";
 import { BeneficiaryEmailConfirmationModal } from "./components/BeneficiaryEmailConfirmationModal";
 import { BeneficiaryWalletSavedModal } from "./components/BeneficiaryWalletSavedModal";
-import { AddBeneficiaryBankAccountModal, type NewBankAccount } from "./components/AddBeneficiaryBankAccountModal";
-import { AddBeneficiaryWalletAddressModal, type NewWalletAddress } from "./components/AddBeneficiaryWalletAddressModal";
+import {
+  AddBeneficiaryBankAccountModal,
+  type NewBankAccount,
+} from "./components/AddBeneficiaryBankAccountModal";
+import {
+  AddBeneficiaryWalletAddressModal,
+  type NewWalletAddress,
+} from "./components/AddBeneficiaryWalletAddressModal";
 
 export function BeneficiariesPage() {
   const { content, buildHref, lang } = useLang();
@@ -27,28 +33,38 @@ export function BeneficiariesPage() {
   const [isWalletEmailConfirmationOpen, setIsWalletEmailConfirmationOpen] = useState(false);
   const [isWalletSavedOpen, setIsWalletSavedOpen] = useState(false);
   const [addedWalletAddresses, setAddedWalletAddresses] = useState<NewWalletAddress[]>([]);
-  const [coolingOffWalletIndexes, setCoolingOffWalletIndexes] = useState<Set<number>>(() => new Set());
+  const [coolingOffWalletIndexes, setCoolingOffWalletIndexes] = useState<Set<number>>(
+    () => new Set()
+  );
   const [pendingWalletIndex, setPendingWalletIndex] = useState<number | null>(null);
   const [coolingOffEndsAt, setCoolingOffEndsAt] = useState<Date | null>(null);
   const [deletedRecordIds, setDeletedRecordIds] = useState<Set<string>>(() => new Set());
   const [editedBankAccounts, setEditedBankAccounts] = useState<Record<string, NewBankAccount>>({});
-  const [editedWalletAddresses, setEditedWalletAddresses] = useState<Record<string, NewWalletAddress>>({});
-  const [editingRecord, setEditingRecord] = useState<{ id: string; kind: BeneficiaryKind; bankDetails?: NewBankAccount; walletDetails?: NewWalletAddress } | null>(null);
+  const [editedWalletAddresses, setEditedWalletAddresses] = useState<
+    Record<string, NewWalletAddress>
+  >({});
+  const [editingRecord, setEditingRecord] = useState<{
+    id: string;
+    kind: BeneficiaryKind;
+    bankDetails?: NewBankAccount;
+    walletDetails?: NewWalletAddress;
+  } | null>(null);
   const addedRecords: BeneficiaryRecord[] = addedBankAccounts.map((account, index) => {
     const id = `added-bank-${index}`;
     const details = editedBankAccounts[id] ?? account;
     return {
-    id,
-    title: details.nickname,
-    status: copy.status.underReview,
-    tone: "pending",
-    note: copy.availableAfterVerification,
-    kind: "bank",
-    bankDetails: details,
-  };
+      id,
+      title: details.nickname,
+      status: copy.status.underReview,
+      tone: "pending",
+      note: copy.availableAfterVerification,
+      kind: "bank",
+      bankDetails: details,
+    };
   });
   const walletModalCopy = copy.addWalletAddressModal;
-  const pendingWallet = pendingWalletIndex === null ? undefined : addedWalletAddresses[pendingWalletIndex];
+  const pendingWallet =
+    pendingWalletIndex === null ? undefined : addedWalletAddresses[pendingWalletIndex];
   const addedWalletRecords: BeneficiaryRecord[] = addedWalletAddresses.map((savedWallet, index) => {
     const id = `added-wallet-${index}`;
     const wallet = editedWalletAddresses[id] ?? savedWallet;
@@ -59,7 +75,9 @@ export function BeneficiariesPage() {
       title: wallet.nickname,
       status: isCoolingOff ? copy.status.coolingOff : copy.status.emailConfirmationPending,
       tone: "pending",
-      note: isCoolingOff ? copy.unavailableAfterConfirmations : copy.unavailableUntilEmailConfirmation,
+      note: isCoolingOff
+        ? copy.unavailableAfterConfirmations
+        : copy.unavailableUntilEmailConfirmation,
       kind: "wallet",
       walletDetails: {
         currency: wallet.currency,
@@ -90,10 +108,17 @@ export function BeneficiariesPage() {
       bankDetails: seedBankAccount(copy, copy.newEurAccount),
     },
     ...addedRecords,
-  ].map((record) => ({
-    ...record,
-    ...(editedBankAccounts[record.id] ? { title: editedBankAccounts[record.id].nickname, bankDetails: editedBankAccounts[record.id] } : {}),
-  })).filter((record) => !deletedRecordIds.has(record.id));
+  ]
+    .map((record) => ({
+      ...record,
+      ...(editedBankAccounts[record.id]
+        ? {
+            title: editedBankAccounts[record.id].nickname,
+            bankDetails: editedBankAccounts[record.id],
+          }
+        : {}),
+    }))
+    .filter((record) => !deletedRecordIds.has(record.id));
   const walletRecords: BeneficiaryRecord[] = [
     {
       id: "seed-usdt-wallet",
@@ -124,33 +149,57 @@ export function BeneficiariesPage() {
       },
     },
     ...addedWalletRecords,
-  ].map((record) => ({
-    ...record,
-    ...(editedWalletAddresses[record.id] ? {
-      title: editedWalletAddresses[record.id].nickname,
-      walletDetails: {
-        ...record.walletDetails!,
-        ...editedWalletAddresses[record.id],
-        currencyLabel: walletModalCopy.currencies[editedWalletAddresses[record.id].currency.toLowerCase() as keyof typeof walletModalCopy.currencies]
-          .replace(`${editedWalletAddresses[record.id].currency} - `, ""),
-        network: getWalletNetworkLabel(editedWalletAddresses[record.id].network, walletModalCopy.networks),
-        icon: getWalletIcon(editedWalletAddresses[record.id].currency),
-      },
-    } : {}),
-  })).filter((record) => !deletedRecordIds.has(record.id));
+  ]
+    .map((record) => ({
+      ...record,
+      ...(editedWalletAddresses[record.id]
+        ? {
+            title: editedWalletAddresses[record.id].nickname,
+            walletDetails: {
+              ...record.walletDetails!,
+              ...editedWalletAddresses[record.id],
+              currencyLabel: walletModalCopy.currencies[
+                editedWalletAddresses[
+                  record.id
+                ].currency.toLowerCase() as keyof typeof walletModalCopy.currencies
+              ].replace(`${editedWalletAddresses[record.id].currency} - `, ""),
+              network: getWalletNetworkLabel(
+                editedWalletAddresses[record.id].network,
+                walletModalCopy.networks
+              ),
+              icon: getWalletIcon(editedWalletAddresses[record.id].currency),
+            },
+          }
+        : {}),
+    }))
+    .filter((record) => !deletedRecordIds.has(record.id));
   const removeRecord = (record: BeneficiaryRecord) => {
     setDeletedRecordIds((current) => new Set(current).add(record.id));
   };
 
   const actions = (
     <>
-      <ActionButton appearance="outline" icon="trade-exchange" iconSize={18} onClick={() => void navigate(buildHref("/account/trades"))}>
+      <ActionButton
+        appearance="outline"
+        icon="trade-exchange"
+        iconSize={18}
+        onClick={() => void navigate(buildHref("/account/trades"))}
+      >
         {content.pages.trades.actions.trade}
       </ActionButton>
-      <ActionButton appearance="outline" icon="download" onClick={() => void navigate(buildHref("/account/payments/deposit"))}>
+      <ActionButton
+        appearance="outline"
+        icon="download"
+        onClick={() => void navigate(buildHref("/account/payments/deposit"))}
+      >
         {content.pages.trades.actions.deposit}
       </ActionButton>
-      <ActionButton appearance="outline" icon="upload" iconSize={18} onClick={() => void navigate(buildHref("/account/payments/withdrawal"))}>
+      <ActionButton
+        appearance="outline"
+        icon="upload"
+        iconSize={18}
+        onClick={() => void navigate(buildHref("/account/payments/withdrawal"))}
+      >
         {content.pages.trades.actions.withdraw}
       </ActionButton>
     </>
@@ -166,7 +215,10 @@ export function BeneficiariesPage() {
           createdBy={copy.createdBy}
           copy={copy}
           icon={euroIcon}
-          onAdd={() => { setEditingRecord(null); setIsAddAccountOpen(true); }}
+          onAdd={() => {
+            setEditingRecord(null);
+            setIsAddAccountOpen(true);
+          }}
           onEdit={(record) => {
             setEditingRecord({ id: record.id, kind: "bank", bankDetails: record.bankDetails });
             setIsAddAccountOpen(true);
@@ -181,62 +233,86 @@ export function BeneficiariesPage() {
           createdBy={copy.createdBy}
           copy={copy}
           icon={tetherIcon}
-          onAdd={() => { setEditingRecord(null); setIsAddWalletOpen(true); }}
+          onAdd={() => {
+            setEditingRecord(null);
+            setIsAddWalletOpen(true);
+          }}
           onEdit={(record) => {
             const details = record.walletDetails;
             const addedWalletIndex = record.id.startsWith("added-wallet-")
               ? Number(record.id.replace("added-wallet-", ""))
               : -1;
-            const savedWallet = addedWalletIndex >= 0
-              ? editedWalletAddresses[record.id] ?? addedWalletAddresses[addedWalletIndex]
-              : undefined;
+            const savedWallet =
+              addedWalletIndex >= 0
+                ? (editedWalletAddresses[record.id] ?? addedWalletAddresses[addedWalletIndex])
+                : undefined;
             setEditingRecord({
               id: record.id,
               kind: "wallet",
-              walletDetails: savedWallet ?? (details ? {
-                nickname: record.title,
-                currency: details.currency as NewWalletAddress["currency"],
-                network: getWalletNetworkValue(details.currency as NewWalletAddress["currency"], details.network, walletModalCopy.networks),
-                address: details.address,
-              } : undefined),
+              walletDetails:
+                savedWallet ??
+                (details
+                  ? {
+                      nickname: record.title,
+                      currency: details.currency as NewWalletAddress["currency"],
+                      network: getWalletNetworkValue(
+                        details.currency as NewWalletAddress["currency"],
+                        details.network,
+                        walletModalCopy.networks
+                      ),
+                      address: details.address,
+                    }
+                  : undefined),
             });
             setIsAddWalletOpen(true);
           }}
           onDelete={removeRecord}
         />
       </div>
-      {isAddAccountOpen ? <AddBeneficiaryBankAccountModal
-        key={editingRecord?.kind === "bank" ? editingRecord.id : "new-bank-account"}
-        open={isAddAccountOpen}
-        copy={copy.addBankAccount}
-        onClose={() => { setEditingRecord(null); setIsAddAccountOpen(false); }}
-        initialValue={editingRecord?.kind === "bank" ? editingRecord.bankDetails : undefined}
-        onSave={(account) => {
-          if (editingRecord?.kind === "bank") setEditedBankAccounts((current) => ({ ...current, [editingRecord.id]: account }));
-          else setAddedBankAccounts((current) => [...current, account]);
-          setEditingRecord(null);
-          setIsAddAccountOpen(false);
-        }}
-        title={editingRecord?.kind === "bank" ? copy.addBankAccount.editTitle : undefined}
-      /> : null}
-      {isAddWalletOpen ? <AddBeneficiaryWalletAddressModal
-        key={editingRecord?.kind === "wallet" ? editingRecord.id : "new-wallet-address"}
-        open={isAddWalletOpen}
-        copy={walletModalCopy}
-        onClose={() => { setEditingRecord(null); setIsAddWalletOpen(false); }}
-        initialValue={editingRecord?.kind === "wallet" ? editingRecord.walletDetails : undefined}
-        onSave={(wallet) => {
-          if (editingRecord?.kind === "wallet") setEditedWalletAddresses((current) => ({ ...current, [editingRecord.id]: wallet }));
-          else {
-            setPendingWalletIndex(addedWalletAddresses.length);
-            setAddedWalletAddresses((current) => [...current, wallet]);
-            setIsWalletVerificationOpen(true);
-          }
-          setEditingRecord(null);
-          setIsAddWalletOpen(false);
-        }}
-        title={editingRecord?.kind === "wallet" ? walletModalCopy.editTitle : undefined}
-      /> : null}
+      {isAddAccountOpen ? (
+        <AddBeneficiaryBankAccountModal
+          key={editingRecord?.kind === "bank" ? editingRecord.id : "new-bank-account"}
+          open={isAddAccountOpen}
+          copy={copy.addBankAccount}
+          onClose={() => {
+            setEditingRecord(null);
+            setIsAddAccountOpen(false);
+          }}
+          initialValue={editingRecord?.kind === "bank" ? editingRecord.bankDetails : undefined}
+          onSave={(account) => {
+            if (editingRecord?.kind === "bank")
+              setEditedBankAccounts((current) => ({ ...current, [editingRecord.id]: account }));
+            else setAddedBankAccounts((current) => [...current, account]);
+            setEditingRecord(null);
+            setIsAddAccountOpen(false);
+          }}
+          title={editingRecord?.kind === "bank" ? copy.addBankAccount.editTitle : undefined}
+        />
+      ) : null}
+      {isAddWalletOpen ? (
+        <AddBeneficiaryWalletAddressModal
+          key={editingRecord?.kind === "wallet" ? editingRecord.id : "new-wallet-address"}
+          open={isAddWalletOpen}
+          copy={walletModalCopy}
+          onClose={() => {
+            setEditingRecord(null);
+            setIsAddWalletOpen(false);
+          }}
+          initialValue={editingRecord?.kind === "wallet" ? editingRecord.walletDetails : undefined}
+          onSave={(wallet) => {
+            if (editingRecord?.kind === "wallet")
+              setEditedWalletAddresses((current) => ({ ...current, [editingRecord.id]: wallet }));
+            else {
+              setPendingWalletIndex(addedWalletAddresses.length);
+              setAddedWalletAddresses((current) => [...current, wallet]);
+              setIsWalletVerificationOpen(true);
+            }
+            setEditingRecord(null);
+            setIsAddWalletOpen(false);
+          }}
+          title={editingRecord?.kind === "wallet" ? walletModalCopy.editTitle : undefined}
+        />
+      ) : null}
       <BeneficiaryAddressVerificationModal
         open={isWalletVerificationOpen}
         labels={walletModalCopy.verification}
@@ -262,7 +338,11 @@ export function BeneficiariesPage() {
       <BeneficiaryWalletSavedModal
         open={isWalletSavedOpen}
         labels={walletModalCopy.walletAddressSaved}
-        network={pendingWallet ? getWalletNetworkLabel(pendingWallet.network, walletModalCopy.networks) : "—"}
+        network={
+          pendingWallet
+            ? getWalletNetworkLabel(pendingWallet.network, walletModalCopy.networks)
+            : "—"
+        }
         walletAddress={pendingWallet?.address ?? "—"}
         coolingOffEnds={coolingOffEndsAt}
         locale={lang === "de" ? "de-DE" : "en-US"}
@@ -289,7 +369,12 @@ function seedBankAccount(copy: BeneficiaryCopy, nickname: string): NewBankAccoun
 }
 
 function seedWalletAddress(copy: BeneficiaryCopy, nickname: string): NewWalletAddress {
-  return { nickname, currency: "USDT", network: "ETHEREUM_ERC20", address: copy.values.maskedAddress };
+  return {
+    nickname,
+    currency: "USDT",
+    network: "ETHEREUM_ERC20",
+    address: copy.values.maskedAddress,
+  };
 }
 
 function getWalletNetworkValue(
@@ -312,11 +397,16 @@ function getWalletNetworkValue(
 
 function getWalletIcon(currency: NewWalletAddress["currency"]): string | null {
   switch (currency) {
-    case "USDT": return tetherIcon;
-    case "BTC": return bitcoinIcon;
-    case "ETH": return ethereumIcon;
-    case "BCH": return bitcoinCashIcon;
-    case "LTC": return null;
+    case "USDT":
+      return tetherIcon;
+    case "BTC":
+      return bitcoinIcon;
+    case "ETH":
+      return ethereumIcon;
+    case "BCH":
+      return bitcoinCashIcon;
+    case "LTC":
+      return null;
   }
 }
 
@@ -425,9 +515,26 @@ function BeneficiaryCard({
           <p>{createdBy}</p>
         </div>
         <div className={styles.recordTools}>
-          <Badge tone={record.tone} className={styles.statusBadge}>{record.status}</Badge>
-          <IconButton icon="edit" size="sm" iconSize={16} shape="rounded" label={`${copy.edit}: ${record.title}`} onClick={onEdit} />
-          <IconButton icon="trash" size="sm" iconSize={16} shape="rounded" tone="danger" label={`${copy.delete}: ${record.title}`} onClick={onDelete} />
+          <Badge tone={record.tone} className={styles.statusBadge}>
+            {record.status}
+          </Badge>
+          <IconButton
+            icon="edit"
+            size="sm"
+            iconSize={16}
+            shape="rounded"
+            label={`${copy.edit}: ${record.title}`}
+            onClick={onEdit}
+          />
+          <IconButton
+            icon="trash"
+            size="sm"
+            iconSize={16}
+            shape="rounded"
+            tone="danger"
+            label={`${copy.delete}: ${record.title}`}
+            onClick={onDelete}
+          />
         </div>
       </header>
       <dl className={`${styles.details} ${isBank ? styles.bankDetails : styles.walletDetails}`}>
@@ -436,23 +543,49 @@ function BeneficiaryCard({
             <Detail label={copy.fields.currency}>
               <span className={styles.currencyValue}>
                 <img className={styles.currencyIcon} src={icon} alt="" />
-                <span><strong>{record.bankDetails?.currency ?? "EUR"}</strong><small>{record.bankDetails ? (record.bankDetails.currency === "EUR" ? copy.values.euro : record.bankDetails.currency) : copy.values.euro}</small></span>
+                <span>
+                  <strong>{record.bankDetails?.currency ?? "EUR"}</strong>
+                  <small>
+                    {record.bankDetails
+                      ? record.bankDetails.currency === "EUR"
+                        ? copy.values.euro
+                        : record.bankDetails.currency
+                      : copy.values.euro}
+                  </small>
+                </span>
               </span>
             </Detail>
-            <Detail label={copy.fields.beneficiaryName}>{record.bankDetails?.beneficiaryName ?? copy.values.accountHolder}</Detail>
-            <Detail label={copy.fields.beneficiaryBank}>{record.bankDetails?.bankName ?? copy.values.bankName}</Detail>
-            <Detail label={copy.fields.ibanAccountNumber}>{record.bankDetails?.iban ?? copy.values.maskedIban}</Detail>
+            <Detail label={copy.fields.beneficiaryName}>
+              {record.bankDetails?.beneficiaryName ?? copy.values.accountHolder}
+            </Detail>
+            <Detail label={copy.fields.beneficiaryBank}>
+              {record.bankDetails?.bankName ?? copy.values.bankName}
+            </Detail>
+            <Detail label={copy.fields.ibanAccountNumber}>
+              {record.bankDetails?.iban ?? copy.values.maskedIban}
+            </Detail>
           </>
         ) : (
           <>
             <Detail label={copy.fields.cryptocurrency}>
               <span className={styles.cryptoValue}>
-                {walletCurrencyIcon ? <span className={styles.cryptoIcon}><img src={walletCurrencyIcon} alt="" /></span> : null}
-                <span><strong>{record.walletDetails?.currency ?? "USDT"}</strong><small>{record.walletDetails?.currencyLabel ?? copy.values.tether}</small></span>
+                {walletCurrencyIcon ? (
+                  <span className={styles.cryptoIcon}>
+                    <img src={walletCurrencyIcon} alt="" />
+                  </span>
+                ) : null}
+                <span>
+                  <strong>{record.walletDetails?.currency ?? "USDT"}</strong>
+                  <small>{record.walletDetails?.currencyLabel ?? copy.values.tether}</small>
+                </span>
               </span>
             </Detail>
-            <Detail label={copy.fields.network} centered>{record.walletDetails?.network ?? copy.values.ethereum}</Detail>
-            <Detail label={copy.fields.walletAddress} alignRight>{record.walletDetails?.address ?? copy.values.maskedAddress}</Detail>
+            <Detail label={copy.fields.network} centered>
+              {record.walletDetails?.network ?? copy.values.ethereum}
+            </Detail>
+            <Detail label={copy.fields.walletAddress} alignRight>
+              {record.walletDetails?.address ?? copy.values.maskedAddress}
+            </Detail>
           </>
         )}
       </dl>
@@ -473,7 +606,9 @@ function Detail({
   alignRight?: boolean;
 }) {
   return (
-    <div className={`${styles.detail} ${centered ? styles.centered : ""} ${alignRight ? styles.alignRight : ""}`}>
+    <div
+      className={`${styles.detail} ${centered ? styles.centered : ""} ${alignRight ? styles.alignRight : ""}`}
+    >
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>

@@ -22,7 +22,9 @@
   line-height: 1.45;
 }
 
-.withdrawalForm { padding-top: 18px; }
+.withdrawalForm {
+  padding-top: 18px;
+}
 
 .fields {
   grid-template-areas:
@@ -50,25 +52,51 @@
   gap: 16px 12px;
 }
 
-.field { gap: 6px; }
+.field {
+  gap: 6px;
+}
 
 .field :global(label) {
   color: #b3b3b3;
   font-size: 11px;
 }
 
-.currencyField { grid-area: currency; }
-.beneficiaryField { grid-area: beneficiary; }
-.grossField { grid-area: gross; }
-.netField { grid-area: net; }
-.netField > div:first-child { min-height: 26px; }
-.methodField { grid-area: method; }
-.referenceField { grid-area: reference; }
-.cryptoCurrencyField { grid-area: cryptoCurrency; }
-.cryptoAddressField { grid-area: cryptoAddress; }
-.cryptoGrossField { grid-area: cryptoGross; }
-.cryptoNetField { grid-area: cryptoNet; }
-.cryptoNetworkField { grid-area: cryptoNetwork; }
+.currencyField {
+  grid-area: currency;
+}
+.beneficiaryField {
+  grid-area: beneficiary;
+}
+.grossField {
+  grid-area: gross;
+}
+.netField {
+  grid-area: net;
+}
+.netField > div:first-child {
+  min-height: 26px;
+}
+.methodField {
+  grid-area: method;
+}
+.referenceField {
+  grid-area: reference;
+}
+.cryptoCurrencyField {
+  grid-area: cryptoCurrency;
+}
+.cryptoAddressField {
+  grid-area: cryptoAddress;
+}
+.cryptoGrossField {
+  grid-area: cryptoGross;
+}
+.cryptoNetField {
+  grid-area: cryptoNet;
+}
+.cryptoNetworkField {
+  grid-area: cryptoNetwork;
+}
 
 .cryptoAddressHint {
   grid-area: cryptoAddressHint;
@@ -84,9 +112,13 @@
   margin: 0;
 }
 
-.cryptoNotesField { grid-area: cryptoNotes; }
+.cryptoNotesField {
+  grid-area: cryptoNotes;
+}
 
-.cryptoFields .submitRow { grid-area: cryptoSubmit; }
+.cryptoFields .submitRow {
+  grid-area: cryptoSubmit;
+}
 
 .control {
   min-height: 42px;
@@ -95,9 +127,13 @@
   font-size: 12px;
 }
 
-.control::placeholder { color: #8f8f8f; }
+.control::placeholder {
+  color: #8f8f8f;
+}
 
-.grossField .control[type="number"] { appearance: textfield; }
+.grossField .control[type="number"] {
+  appearance: textfield;
+}
 .grossField .control[type="number"]::-webkit-inner-spin-button,
 .grossField .control[type="number"]::-webkit-outer-spin-button {
   margin: 0;
@@ -129,7 +165,9 @@
   line-height: 1.4;
 }
 
-.detailRow dt { color: #b3b3b3; }
+.detailRow dt {
+  color: #b3b3b3;
+}
 
 .detailRow dd {
   margin: 0;
@@ -138,7 +176,9 @@
   overflow-wrap: anywhere;
 }
 
-.notesField { grid-area: notes; }
+.notesField {
+  grid-area: notes;
+}
 
 .notesControl {
   min-height: 78px;
@@ -153,7 +193,9 @@
   resize: vertical;
 }
 
-.notesField > div:last-child { font-size: 10px; }
+.notesField > div:last-child {
+  font-size: 10px;
+}
 
 .submitRow {
   grid-area: submit;
@@ -182,9 +224,13 @@
 }
 
 @media (max-width: 620px) {
-  .withdrawalCard { padding: 16px; }
+  .withdrawalCard {
+    padding: 16px;
+  }
 
-  .cardHeader { gap: 8px; }
+  .cardHeader {
+    gap: 8px;
+  }
 
   .fields {
     grid-template-areas:
@@ -217,5 +263,7 @@
     gap: 14px;
   }
 
-  .detailRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .detailRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }

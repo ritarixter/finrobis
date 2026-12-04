@@ -1,7 +1,15 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { AccountPage } from "~/components/account";
-import { ActionButton, Button, FieldGrid, InputField, SelectField, Tabs, TextareaField } from "~/components/ui";
+import {
+  ActionButton,
+  Button,
+  FieldGrid,
+  InputField,
+  SelectField,
+  Tabs,
+  TextareaField,
+} from "~/components/ui";
 import { useLang } from "~/hooks/useLang";
 import { WithdrawalCodeVerificationModal } from "./components/WithdrawalCodeVerificationModal";
 import { WithdrawalReviewModal } from "./components/WithdrawalReviewModal";
@@ -29,25 +37,28 @@ export function PaymentsWithdrawalPage() {
 
   const numericGross = Number(grossAmount) || 0;
   const numericNet = Math.max(numericGross - platformFee, 0);
-  const formatAmount = (amount: number) => new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-  const amountValue = (amount: number) => amount > 0 ? `${formatAmount(amount)} EUR` : "—";
-  const formatCryptoAmount = (amount: number) => new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", {
-    minimumFractionDigits: 8,
-    maximumFractionDigits: 8,
-  }).format(amount);
+  const formatAmount = (amount: number) =>
+    new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  const amountValue = (amount: number) => (amount > 0 ? `${formatAmount(amount)} EUR` : "—");
+  const formatCryptoAmount = (amount: number) =>
+    new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", {
+      minimumFractionDigits: 8,
+      maximumFractionDigits: 8,
+    }).format(amount);
   const cryptoSymbol = cryptoCurrency;
   const numericCryptoGross = Number(cryptoGrossAmount) || 0;
   const numericCryptoNet = Math.max(numericCryptoGross - networkFee, 0);
-  const cryptoNetwork = cryptoCurrency === "BTC"
-    ? copy.cryptoWithdrawal.bitcoinNetwork
-    : cryptoCurrency === "BCH"
-      ? copy.cryptoWithdrawal.bitcoinCashNetwork
-      : cryptoCurrency === "LTC"
-        ? copy.cryptoWithdrawal.litecoinNetwork
-        : copy.cryptoWithdrawal.ethereumMainnet;
+  const cryptoNetwork =
+    cryptoCurrency === "BTC"
+      ? copy.cryptoWithdrawal.bitcoinNetwork
+      : cryptoCurrency === "BCH"
+        ? copy.cryptoWithdrawal.bitcoinCashNetwork
+        : cryptoCurrency === "LTC"
+          ? copy.cryptoWithdrawal.litecoinNetwork
+          : copy.cryptoWithdrawal.ethereumMainnet;
   const cryptoCurrencyNames: Record<string, string> = {
     ETH: copy.cryptoWithdrawal.currencies.ethereum.split(" - ").slice(1).join(" - "),
     BTC: copy.cryptoWithdrawal.currencies.bitcoin.split(" - ").slice(1).join(" - "),
@@ -58,10 +69,19 @@ export function PaymentsWithdrawalPage() {
 
   const actions = (
     <>
-      <ActionButton appearance="outline" icon="trade-exchange" iconSize={18} onClick={() => void navigate(buildHref("/account/trades"))}>
+      <ActionButton
+        appearance="outline"
+        icon="trade-exchange"
+        iconSize={18}
+        onClick={() => void navigate(buildHref("/account/trades"))}
+      >
         {content.pages.trades.actions.trade}
       </ActionButton>
-      <ActionButton appearance="outline" icon="download" onClick={() => void navigate(buildHref("/account/payments/deposit"))}>
+      <ActionButton
+        appearance="outline"
+        icon="download"
+        onClick={() => void navigate(buildHref("/account/payments/deposit"))}
+      >
         {content.pages.trades.actions.deposit}
       </ActionButton>
       <ActionButton appearance="primary" icon="upload" iconSize={18} active>
@@ -113,10 +133,17 @@ export function PaymentsWithdrawalPage() {
   }, []);
 
   return (
-    <AccountPage title={copy.title} showBack backTo={buildHref("/account/payments")} actions={actions}>
+    <AccountPage
+      title={copy.title}
+      showBack
+      backTo={buildHref("/account/payments")}
+      actions={actions}
+    >
       <section className={styles.withdrawalCard} aria-labelledby="withdrawal-heading">
         <div className={styles.cardHeader}>
-          <h1 id="withdrawal-heading" className={styles.cardTitle}>{copy.title}</h1>
+          <h1 id="withdrawal-heading" className={styles.cardTitle}>
+            {copy.title}
+          </h1>
           <Tabs
             items={[
               { value: "crypto", label: copy.currencyTypes.crypto },
@@ -163,10 +190,12 @@ export function PaymentsWithdrawalPage() {
                 value={cryptoAddress}
                 onChange={(event) => setCryptoAddress(event.target.value)}
                 placeholder={copy.selectBeneficiary}
-                options={[{
-                  value: "saved-wallet",
-                  label: copy.cryptoWithdrawal.savedAddress.replace("{currency}", cryptoSymbol),
-                }]}
+                options={[
+                  {
+                    value: "saved-wallet",
+                    label: copy.cryptoWithdrawal.savedAddress.replace("{currency}", cryptoSymbol),
+                  },
+                ]}
                 fieldClassName={`${styles.field} ${styles.cryptoAddressField}`}
               />
               <p className={styles.cryptoAddressHint}>{copy.cryptoWithdrawal.addressHint}</p>
@@ -182,17 +211,42 @@ export function PaymentsWithdrawalPage() {
                 placeholder="0,00"
                 value={cryptoGrossAmount}
                 onChange={(event) => setCryptoGrossAmount(event.target.value)}
-                helperText={<>{copy.availableBalance} <strong>{formatCryptoAmount(cryptoAvailableBalance)} {cryptoSymbol}</strong></>}
-                action={<Button type="button" appearance="max" size="xs" onClick={() => setCryptoGrossAmount(String(cryptoAvailableBalance))}>{copy.max}</Button>}
+                helperText={
+                  <>
+                    {copy.availableBalance}{" "}
+                    <strong>
+                      {formatCryptoAmount(cryptoAvailableBalance)} {cryptoSymbol}
+                    </strong>
+                  </>
+                }
+                action={
+                  <Button
+                    type="button"
+                    appearance="max"
+                    size="xs"
+                    onClick={() => setCryptoGrossAmount(String(cryptoAvailableBalance))}
+                  >
+                    {copy.max}
+                  </Button>
+                }
                 fieldClassName={`${styles.field} ${styles.cryptoGrossField}`}
                 className={styles.control}
               />
               <InputField
                 id="withdrawal-crypto-net-amount"
                 label={copy.netAmount}
-                value={cryptoGrossAmount ? `${formatCryptoAmount(numericCryptoNet)} ${cryptoSymbol}` : ""}
+                value={
+                  cryptoGrossAmount ? `${formatCryptoAmount(numericCryptoNet)} ${cryptoSymbol}` : ""
+                }
                 readOnly
-                helperText={<>{copy.cryptoWithdrawal.networkFee} <strong>{formatCryptoAmount(networkFee)} {cryptoSymbol}</strong></>}
+                helperText={
+                  <>
+                    {copy.cryptoWithdrawal.networkFee}{" "}
+                    <strong>
+                      {formatCryptoAmount(networkFee)} {cryptoSymbol}
+                    </strong>
+                  </>
+                }
                 fieldClassName={`${styles.field} ${styles.cryptoNetField}`}
                 className={styles.control}
               />
@@ -208,11 +262,19 @@ export function PaymentsWithdrawalPage() {
               <dl className={styles.cryptoDetails}>
                 <div className={styles.detailRow}>
                   <dt>{copy.cryptoWithdrawal.amountToArrive}</dt>
-                  <dd>{cryptoGrossAmount ? `${formatCryptoAmount(numericCryptoNet)} ${cryptoSymbol}` : "—"}</dd>
+                  <dd>
+                    {cryptoGrossAmount
+                      ? `${formatCryptoAmount(numericCryptoNet)} ${cryptoSymbol}`
+                      : "—"}
+                  </dd>
                 </div>
                 <div className={styles.detailRow}>
                   <dt>{copy.totalDeducted}</dt>
-                  <dd>{cryptoGrossAmount ? `${formatCryptoAmount(numericCryptoGross)} ${cryptoSymbol}` : "—"}</dd>
+                  <dd>
+                    {cryptoGrossAmount
+                      ? `${formatCryptoAmount(numericCryptoGross)} ${cryptoSymbol}`
+                      : "—"}
+                  </dd>
                 </div>
               </dl>
               <TextareaField
@@ -226,7 +288,12 @@ export function PaymentsWithdrawalPage() {
                 className={styles.notesControl}
               />
               <div className={styles.submitRow}>
-                <Button type="submit" appearance="primary" size="md" disabled={!cryptoAddress || numericCryptoGross <= 0}>
+                <Button
+                  type="submit"
+                  appearance="primary"
+                  size="md"
+                  disabled={!cryptoAddress || numericCryptoGross <= 0}
+                >
                   {copy.submit}
                 </Button>
               </div>
@@ -275,7 +342,16 @@ export function PaymentsWithdrawalPage() {
                 value={grossAmount}
                 onChange={(event) => setGrossAmount(event.target.value)}
                 helperText={`${copy.availableBalance} ${formatAmount(availableBalance)} EUR`}
-                action={<Button type="button" appearance="max" size="xs" onClick={() => setGrossAmount(String(availableBalance))}>{copy.max}</Button>}
+                action={
+                  <Button
+                    type="button"
+                    appearance="max"
+                    size="xs"
+                    onClick={() => setGrossAmount(String(availableBalance))}
+                  >
+                    {copy.max}
+                  </Button>
+                }
                 fieldClassName={`${styles.field} ${styles.grossField}`}
                 className={styles.control}
               />
@@ -324,7 +400,12 @@ export function PaymentsWithdrawalPage() {
                 className={styles.notesControl}
               />
               <div className={styles.submitRow}>
-                <Button type="submit" appearance="primary" size="md" disabled={!beneficiary || numericGross <= 0}>
+                <Button
+                  type="submit"
+                  appearance="primary"
+                  size="md"
+                  disabled={!beneficiary || numericGross <= 0}
+                >
                   {copy.submit}
                 </Button>
               </div>

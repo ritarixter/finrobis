@@ -147,7 +147,9 @@
   font-size: 12px;
 }
 
-.mobileCellLabel { display: none; }
+.mobileCellLabel {
+  display: none;
+}
 
 .emailLink {
   color: var(--ui-accent);
@@ -258,9 +260,13 @@
   }
 
   .pageSizeGroup,
-  .pageControls { width: 100%; }
+  .pageControls {
+    width: 100%;
+  }
 
-  .tableScroller { overflow-x: clip; }
+  .tableScroller {
+    overflow-x: clip;
+  }
 
   .membersTable,
   .membersTable thead,
@@ -364,9 +370,13 @@
     justify-content: space-between;
   }
 
-  .membersTable tbody { padding-inline: 12px; }
+  .membersTable tbody {
+    padding-inline: 12px;
+  }
 
-  .membersTable tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .membersTable tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   .membersTable tbody td:first-child,
   .membersTable tbody td.emptyState {

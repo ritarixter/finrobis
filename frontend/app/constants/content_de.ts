@@ -79,7 +79,6 @@ import metrics1Icon from "../assets/images/icons/metrics_1.svg";
 import dollarUSDCIcon from "../assets/images/icons/dollar_USDC.svg";
 import usdtIcon from "../assets/images/icons/USDT.svg";
 import otherIcon from "../assets/images/icons/other.svg";
-import successIcon from "../assets/images/icons/success.svg";
 import timesIcon from "../assets/images/icons/times.svg";
 import nutsIcon from "../assets/images/icons/nuts.svg";
 import nutsTimeIcon from "../assets/images/icons/nuts_time.svg";
@@ -142,7 +141,6 @@ import custodyMpcVaultsCard3Image from "../assets/images/custody/cardss_3.png";
 import custodyMpcVaultsCard4Image from "../assets/images/custody/cardss_4.png";
 import whoWeServeCustodyWalletImage from "../assets/images/custody/wallet.png";
 import whoWeServeCustodyChartImage from "../assets/images/custody/chart.png";
-import whoWeServeCustodyArchitecture1Image from "../assets/images/custody/Architecture_1.png";
 import whoWeServeCustodyArchitecture2Image from "../assets/images/custody/Architecture_2.png";
 import whoWeServeCustodyArchitecture3Image from "../assets/images/custody/Architecture_3.png";
 import whoWeServeCustodyArchitecture4Image from "../assets/images/custody/Architecture_4.png";
@@ -189,9 +187,6 @@ import companyCareersCulture5Image from "../assets/images/companyaboutpage/our_w
 import companyCareersCulture6Image from "../assets/images/companyaboutpage/our_work_culture6.png";
 import companyAboutMissionImage from "../assets/images/companyaboutpage/ourmission.png";
 import apiSecurityCard1Image from "../assets/images/custody/Architecture_1.png";
-import apiSecurityCard2Image from "../assets/images/custody/cards_1.png";
-import apiSecurityCard3Image from "../assets/images/whoweserve/segments_5.png";
-import apiSecurityCard4Image from "../assets/images/whoweserve/solutions_5.png";
 import arrow2Icon from "../assets/images/icons/arrow_2.svg";
 import globalIcon from "../assets/images/icons/global.svg";
 import flatIcon from "../assets/images/icons/flat.svg";
@@ -241,6 +236,399 @@ export const content_de: ContentType = {
         creditFeeFixed: "Feste Gutschriftgebühr",
         debitFeePercent: "Belastungsgebühr %",
         debitFeeFixed: "Feste Belastungsgebühr",
+      },
+    },
+    accountInformation: {
+      title: "Informationen",
+      status: {
+        title: "Servicestatus",
+        description: "Aktuelle Verfügbarkeit der Finorbis-Services",
+        updated: "Vor 2 Min. aktualisiert",
+        states: {
+          operational: "In Betrieb",
+          delayed: "Verzögert",
+        },
+        items: [
+          {
+            key: "trading",
+            name: "Handel",
+            description: "Angebote und Umtausch",
+            state: "operational",
+          },
+          {
+            key: "fiat",
+            name: "Fiat-Zahlungen",
+            description: "SEPA- und SWIFT-Überweisungen",
+            state: "operational",
+          },
+          {
+            key: "crypto",
+            name: "Krypto-Zahlungen",
+            description: "Bitcoin-Auszahlungen können wegen Netzwerklast länger dauern",
+            state: "delayed",
+          },
+          {
+            key: "api",
+            name: "API",
+            description: "REST- und WebSocket-Zugang",
+            state: "operational",
+          },
+        ],
+      },
+      processing: {
+        title: "Bearbeitungszeiten & Annahmeschluss",
+        description: "Aufträge nach Annahmeschluss werden am nächsten Geschäftstag bearbeitet.",
+        columns: {
+          method: "Methode",
+          processing: "Bearbeitungszeit",
+          cutOff: "Annahmeschluss (MEZ)",
+        },
+        rows: [
+          { method: "SEPA-Überweisung", processing: "Am selben Geschäftstag", cutOff: "15:00" },
+          { method: "SEPA Instant", processing: "Innerhalb von Sekunden", cutOff: "24/7" },
+          { method: "SWIFT", processing: "1–3 Geschäftstage", cutOff: "14:00" },
+          {
+            method: "Krypto-Auszahlungen",
+            processing: "Nach den erforderlichen Netzwerkbestätigungen",
+            cutOff: "24/7",
+          },
+          { method: "Handel", processing: "Sofortige Abwicklung", cutOff: "24/7" },
+        ],
+      },
+      limits: {
+        title: "Kontolimits",
+        description: "Aktuelle Auslastung Ihrer Kontolimits",
+        usedTemplate: "{used} von {limit} genutzt",
+        items: [
+          {
+            key: "dailyWithdrawal",
+            label: "Tägliche Auszahlung",
+            used: "45 000,00 EUR",
+            limit: "250 000,00 EUR",
+            percent: 18,
+          },
+          {
+            key: "monthlyTrading",
+            label: "Monatliches Handelsvolumen",
+            used: "1 850 000,00 EUR",
+            limit: "5 000 000,00 EUR",
+            percent: 37,
+          },
+          {
+            key: "singleTrade",
+            label: "Einzelner Handel",
+            used: "0,00 EUR",
+            limit: "1 000 000,00 EUR",
+            percent: 0,
+          },
+        ],
+        hint: "Höhere Limits nötig? Ihr Kundenbetreuer kann sie prüfen.",
+        contactSupport: "Support kontaktieren",
+      },
+      notices: {
+        title: "Mitteilungen",
+        description: "Produktneuigkeiten und geplante Wartungen",
+        items: [
+          {
+            date: "02.12.2026",
+            tag: "Wartung",
+            title: "Geplante Wartung am 07.12.2026",
+            text: "Der Handel ist von 02:00 bis 03:00 MEZ nicht verfügbar. Ein- und Auszahlungen sind nicht betroffen.",
+          },
+          {
+            date: "25.11.2026",
+            tag: "Produkt",
+            title: "USDT auf Tron (TRC-20) ist jetzt verfügbar",
+            text: "Sie können USDT jetzt zusätzlich zu Ethereum (ERC-20) auch über das Tron-Netzwerk ein- und auszahlen.",
+          },
+          {
+            date: "18.11.2026",
+            tag: "Rechtliches",
+            title: "Aktualisierte Nutzungsbedingungen",
+            text: "Die aktualisierten Nutzungsbedingungen gelten ab dem 01.01.2027. Bitte prüfen Sie die Änderungen im Bereich Dokumente.",
+          },
+        ],
+      },
+      documents: {
+        title: "Dokumente",
+        description: "Wichtige Dokumente zu Ihrem Konto",
+        open: "Öffnen",
+        items: [
+          {
+            key: "terms",
+            title: "Nutzungsbedingungen",
+            description: "Regeln für die Nutzung Ihres Finorbis-Kontos",
+            to: "/account/terms",
+          },
+          {
+            key: "privacy",
+            title: "Datenschutzerklärung",
+            description: "Wie wir Ihre personenbezogenen Daten verarbeiten",
+            to: "/account/privacy",
+          },
+          {
+            key: "fees",
+            title: "Gebührenübersicht",
+            description: "Handels-, Einzahlungs- und Auszahlungsgebühren",
+            to: "/account/settings",
+          },
+          {
+            key: "regulatory",
+            title: "Regulatorische Informationen",
+            description: "Lizenzen und Aufsichtsbehörde",
+            to: "/regulatory-information",
+          },
+        ],
+      },
+      faq: {
+        title: "Häufig gestellte Fragen",
+        items: [
+          {
+            question: "Wie lange dauert eine Fiat-Auszahlung?",
+            answer:
+              "SEPA-Überweisungen, die vor 15:00 MEZ eingereicht werden, werden am selben Geschäftstag gesendet. SWIFT-Überweisungen kommen je nach Empfängerbank in der Regel innerhalb von 1–3 Geschäftstagen an.",
+          },
+          {
+            question: "Warum ist ein neuer Begünstigter nicht sofort verfügbar?",
+            answer:
+              "Jedes neue Bankkonto und jede neue Wallet-Adresse durchläuft eine Prüfung und eine 24-stündige Karenzzeit. Das schützt Ihre Mittel, falls Ihr Konto kompromittiert wird.",
+          },
+          {
+            question: "Wie wird der Wechselkurs eines Handels berechnet?",
+            answer:
+              "Sie erhalten ein verbindliches Angebot inklusive Spread. Es ist 30 Sekunden gültig; nach der Bestätigung wird der Handel sofort zum angebotenen Kurs abgewickelt.",
+          },
+          {
+            question: "Kann ich Teammitglieder zu meinem Konto hinzufügen?",
+            answer:
+              "Ja. Kontoinhaber können neue Mitglieder unter Kontoeinstellungen → Ihre Konten anfragen. Jedes Mitglied erhält ein eigenes Login und eine eigene Rolle.",
+          },
+          {
+            question: "Wo kann ich Kontoauszüge herunterladen?",
+            answer:
+              "Öffnen Sie Verlauf → Kontoauszug, wählen Sie einen Zeitraum und exportieren Sie den Auszug als PDF oder CSV.",
+          },
+        ],
+      },
+    },
+    accountProfile: {
+      title: "Profil",
+      summary: {
+        verified: "Verifiziert",
+        role: "Kontoinhaber",
+        accountId: "Konto-ID",
+        memberSince: "Mitglied seit",
+        memberSinceValue: "März 2025",
+        lastLogin: "Letzte Anmeldung",
+        lastLoginValue: "04.12.2026, 09:14 MEZ",
+        company: "Unternehmen",
+        companyValue: "Example Company",
+      },
+      personal: {
+        title: "Persönliche Daten",
+        description: "Für Anmeldung, Benachrichtigungen und Kommunikation mit Ihnen.",
+        firstName: "Vorname",
+        lastName: "Nachname",
+        email: "E-Mail",
+        emailHint: "Eine Änderung der E-Mail muss über die neue Adresse bestätigt werden.",
+        phone: "Telefonnummer",
+        phonePlaceholder: "+49 000 0000000",
+        language: "Bevorzugte Sprache",
+        languages: [
+          { value: "en", label: "English" },
+          { value: "de", label: "Deutsch" },
+        ],
+        timezone: "Zeitzone",
+        timezones: [
+          { value: "Europe/Berlin", label: "MEZ — Berlin, Zürich, Wien" },
+          { value: "Europe/London", label: "GMT — London" },
+          { value: "UTC", label: "UTC" },
+          { value: "America/New_York", label: "EST — New York" },
+        ],
+        save: "Speichern",
+        saved: "Änderungen gespeichert",
+      },
+      security: {
+        title: "Sicherheit",
+        description: "Schützen Sie den Zugang zu Ihrem Konto",
+        password: "Passwort",
+        passwordHint: "Vor 3 Monaten geändert",
+        changePassword: "Passwort ändern",
+        twoFactor: "Zwei-Faktor-Authentifizierung",
+        twoFactorHint: "Code aus einer Authenticator-App bei jeder Anmeldung",
+        withdrawalConfirmation: "Auszahlungen per E-Mail bestätigen",
+        withdrawalConfirmationHint: "Zusätzliche Bestätigung für jede Auszahlung",
+        enabled: "Aktiviert",
+        disabled: "Deaktiviert",
+      },
+      passwordModal: {
+        title: "Passwort ändern",
+        current: "Aktuelles Passwort",
+        next: "Neues Passwort",
+        nextHint: "Mindestens 12 Zeichen, inklusive einer Zahl und eines Sonderzeichens.",
+        confirm: "Neues Passwort wiederholen",
+        mismatch: "Die Passwörter stimmen nicht überein.",
+        tooShort: "Mindestens 12 Zeichen, inklusive einer Zahl und eines Sonderzeichens.",
+        cancel: "Abbrechen",
+        submit: "Passwort aktualisieren",
+        close: "Schließen",
+        success: "Passwort aktualisiert",
+      },
+      notifications: {
+        title: "Benachrichtigungen",
+        description: "Wählen Sie, welche E-Mails Sie erhalten",
+        items: [
+          { key: "trades", label: "Handelsbestätigungen", defaultEnabled: true },
+          { key: "payments", label: "Ein- und Auszahlungen", defaultEnabled: true },
+          { key: "security", label: "Hinweise zu neuen Anmeldungen", defaultEnabled: true },
+          { key: "product", label: "Produktneuigkeiten", defaultEnabled: false },
+        ],
+      },
+      sessions: {
+        title: "Aktive Sitzungen",
+        description: "Geräte, die aktuell bei Ihrem Konto angemeldet sind",
+        current: "Dieses Gerät",
+        signOut: "Abmelden",
+        signOutAll: "Andere Sitzungen abmelden",
+        empty: "Keine weiteren aktiven Sitzungen.",
+        items: [
+          {
+            id: "s1",
+            device: "Chrome unter Windows",
+            location: "Zürich, Schweiz",
+            lastActive: "Jetzt aktiv",
+            current: true,
+          },
+          {
+            id: "s2",
+            device: "Safari auf dem iPhone",
+            location: "Zürich, Schweiz",
+            lastActive: "Vor 2 Stunden",
+            current: false,
+          },
+          {
+            id: "s3",
+            device: "Firefox unter macOS",
+            location: "Berlin, Deutschland",
+            lastActive: "Vor 3 Tagen",
+            current: false,
+          },
+        ],
+      },
+    },
+    accountSupport: {
+      title: "Support",
+      newRequest: "Neue Anfrage",
+      channels: {
+        title: "Kontakt",
+        items: [
+          {
+            key: "email",
+            title: "E-Mail",
+            value: "[Support-E-Mail]",
+            hint: "Antwort innerhalb von 1 Geschäftstag",
+          },
+          {
+            key: "phone",
+            title: "Telefon",
+            value: "[Support-Telefonnummer]",
+            hint: "Mo–Fr, 09:00–18:00 MEZ",
+          },
+          {
+            key: "manager",
+            title: "Kundenbetreuer",
+            value: "[Name des Kundenbetreuers]",
+            hint: "Limits, Onboarding und Unternehmensanfragen",
+          },
+        ],
+      },
+      form: {
+        title: "Anfrage erstellen",
+        description: "Beschreiben Sie Ihr Anliegen, wir antworten per E-Mail.",
+        topic: "Thema",
+        topicPlaceholder: "Thema auswählen",
+        topics: [
+          { value: "trading", label: "Handel" },
+          { value: "deposits", label: "Einzahlungen" },
+          { value: "withdrawals", label: "Auszahlungen" },
+          { value: "beneficiaries", label: "Begünstigte" },
+          { value: "account", label: "Konto & Verifizierung" },
+          { value: "technical", label: "Technisches Problem" },
+          { value: "other", label: "Sonstiges" },
+        ],
+        priority: "Priorität",
+        priorities: [
+          { value: "normal", label: "Normal" },
+          { value: "high", label: "Hoch" },
+          { value: "urgent", label: "Dringend" },
+        ],
+        subject: "Betreff",
+        subjectPlaceholder: "Kurze Zusammenfassung Ihrer Anfrage",
+        reference: "Zugehörige Referenz",
+        referencePlaceholder: "Handels-, Einzahlungs- oder Auszahlungsreferenz",
+        message: "Nachricht",
+        messagePlaceholder: "Beschreiben Sie, was passiert ist und was Sie erwartet haben.",
+        submit: "Anfrage senden",
+      },
+      success: {
+        title: "Anfrage gesendet",
+        text: "Ihre Anfrage {id} wurde erstellt. Wir antworten innerhalb von 1 Geschäftstag an Ihre E-Mail-Adresse.",
+        done: "Fertig",
+      },
+      requests: {
+        title: "Ihre Anfragen",
+        description: "Verlauf Ihrer Support-Anfragen",
+        columns: {
+          id: "Anfrage",
+          subject: "Betreff",
+          topic: "Thema",
+          updated: "Letzte Änderung",
+          status: "Status",
+        },
+        statuses: {
+          open: "Offen",
+          waiting: "Wartet auf Ihre Antwort",
+          resolved: "Gelöst",
+        },
+        justNow: "Gerade eben",
+        rows: [
+          {
+            id: "SR-1042",
+            subject: "SWIFT-Überweisung nicht erhalten",
+            topic: "withdrawals",
+            updated: "03.12.2026",
+            status: "waiting",
+          },
+          {
+            id: "SR-1031",
+            subject: "Tägliches Auszahlungslimit erhöhen",
+            topic: "account",
+            updated: "28.11.2026",
+            status: "open",
+          },
+          {
+            id: "SR-0987",
+            subject: "Angebot während der Bestätigung abgelaufen",
+            topic: "trading",
+            updated: "14.11.2026",
+            status: "resolved",
+          },
+        ],
+      },
+      help: {
+        title: "Schnelle Antworten",
+        description: "Die meisten Fragen werden im Bereich Informationen beantwortet.",
+        links: [
+          { label: "Bearbeitungszeiten & Annahmeschluss", to: "/account/information" },
+          { label: "Häufig gestellte Fragen", to: "/account/information" },
+          { label: "Gebührenübersicht", to: "/account/settings" },
+        ],
+        responseTitle: "Antwortzeiten",
+        response: [
+          { priority: "Dringend", time: "innerhalb von 2 Stunden" },
+          { priority: "Hoch", time: "innerhalb von 4 Stunden" },
+          { priority: "Normal", time: "innerhalb von 1 Geschäftstag" },
+        ],
       },
     },
     yourAccounts: {
@@ -318,9 +706,12 @@ export const content_de: ContentType = {
         ethereum: "Ethereum (ERC-20)",
         maskedAddress: "[Maskierte Adresse]",
       },
-      availableAfterVerification: "Nach der Verifizierung und der 24-stündigen Wartefrist für Auszahlungen verfügbar.",
-      unavailableAfterConfirmations: "Nach den erforderlichen Bestätigungen 24 Stunden lang nicht für Auszahlungen verfügbar.",
-      unavailableUntilEmailConfirmation: "Bis zur Bestätigung per E-Mail und zum Abschluss der erforderlichen Bestätigungen nicht für Auszahlungen verfügbar.",
+      availableAfterVerification:
+        "Nach der Verifizierung und der 24-stündigen Wartefrist für Auszahlungen verfügbar.",
+      unavailableAfterConfirmations:
+        "Nach den erforderlichen Bestätigungen 24 Stunden lang nicht für Auszahlungen verfügbar.",
+      unavailableUntilEmailConfirmation:
+        "Bis zur Bestätigung per E-Mail und zum Abschluss der erforderlichen Bestätigungen nicht für Auszahlungen verfügbar.",
       addBankAccount: {
         title: "Bankkonto eines Begünstigten hinzufügen",
         editTitle: "Bankkonto eines Begünstigten bearbeiten",
@@ -349,7 +740,12 @@ export const content_de: ContentType = {
           unitedStates: "Vereinigte Staaten",
           other: "Andere",
         },
-        currencies: { eur: "EUR - Euro", usd: "USD - US-Dollar", gbp: "GBP - Pfund Sterling", chf: "CHF - Schweizer Franken" },
+        currencies: {
+          eur: "EUR - Euro",
+          usd: "USD - US-Dollar",
+          gbp: "GBP - Pfund Sterling",
+          chf: "CHF - Schweizer Franken",
+        },
       },
       addWalletAddressModal: {
         title: "Wallet-Adresse eines Begünstigten hinzufügen",
@@ -382,16 +778,19 @@ export const content_de: ContentType = {
         },
         emailConfirmation: {
           title: "Per E-Mail bestätigen",
-          description: "Bestätigen Sie die neue Auszahlungsadresse über Ihre verifizierte E-Mail-Adresse.",
+          description:
+            "Bestätigen Sie die neue Auszahlungsadresse über Ihre verifizierte E-Mail-Adresse.",
           pendingTitle: "Bestätigung ausstehend",
-          pendingDescription: "Die Adresse bleibt nicht verfügbar, bis die Bestätigung per E-Mail abgeschlossen ist. Die 24-stündige Wartefrist beginnt nach den erforderlichen Bestätigungen.",
+          pendingDescription:
+            "Die Adresse bleibt nicht verfügbar, bis die Bestätigung per E-Mail abgeschlossen ist. Die 24-stündige Wartefrist beginnt nach den erforderlichen Bestätigungen.",
           done: "Fertig",
           close: "E-Mail-Bestätigung schließen",
         },
         walletAddressSaved: {
           title: "Wallet-Adresse gespeichert",
           coolingOffTitle: "Wartefrist",
-          coolingOffDescription: "Diese Adresse ist nach der Bestätigung 24 Stunden lang nicht für Auszahlungen verfügbar. Eine erforderliche Bestätigung der Inhaberschaft muss ebenfalls abgeschlossen werden.",
+          coolingOffDescription:
+            "Diese Adresse ist nach der Bestätigung 24 Stunden lang nicht für Auszahlungen verfügbar. Eine erforderliche Bestätigung der Inhaberschaft muss ebenfalls abgeschlossen werden.",
           network: "Netzwerk",
           walletAddress: "Wallet-Adresse",
           coolingOffEnds: "Wartefrist endet",
@@ -435,7 +834,8 @@ export const content_de: ContentType = {
         currentAddress: "Aktuelle Einzahlungsadresse",
         addressPlaceholder: "[Aktive Adresse für den ausgewählten Vermögenswert und das Netzwerk]",
         sendOnly: "Senden Sie nur {currency} über {network} an diese Adresse.",
-        pending: "Ihre Einzahlung bleibt ausstehend, bis die Netzwerkbestätigungen und Prüfungen abgeschlossen sind. Einzahlungen über das falsche Netzwerk werden nicht automatisch gutgeschrieben; eine Wiederherstellung ist nicht garantiert.",
+        pending:
+          "Ihre Einzahlung bleibt ausstehend, bis die Netzwerkbestätigungen und Prüfungen abgeschlossen sind. Einzahlungen über das falsche Netzwerk werden nicht automatisch gutgeschrieben; eine Wiederherstellung ist nicht garantiert.",
       },
       currencies: { euro: "EUR - Euro", usDollar: "USD - US-Dollar" },
       amount: "Einzahlungsbetrag",
@@ -489,7 +889,8 @@ export const content_de: ContentType = {
       beneficiary: "Begünstigter",
       selectBeneficiary: "Auswählen...",
       beneficiaryOption: "MFS AG",
-      disclaimer: "Auszahlungen können nur auf ein genehmigtes Bankkonto erfolgen, das auf Ihren Namen lautet.",
+      disclaimer:
+        "Auszahlungen können nur auf ein genehmigtes Bankkonto erfolgen, das auf Ihren Namen lautet.",
       grossAmount: "Bruttobetrag",
       netAmount: "Nettobetrag",
       max: "MAX",

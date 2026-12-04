@@ -11,7 +11,12 @@ interface BeneficiaryEmailConfirmationModalProps {
   onDone: () => void;
 }
 
-export function BeneficiaryEmailConfirmationModal({ open, labels, onClose, onDone }: BeneficiaryEmailConfirmationModalProps) {
+export function BeneficiaryEmailConfirmationModal({
+  open,
+  labels,
+  onClose,
+  onDone,
+}: BeneficiaryEmailConfirmationModalProps) {
   return (
     <Modal
       open={open}
@@ -22,13 +27,13 @@ export function BeneficiaryEmailConfirmationModal({ open, labels, onClose, onDon
       maxWidth={720}
       className={styles.emailConfirmationModal}
       footerClassName={styles.footer}
-      footer={(
+      footer={
         <>
           <Button appearance="primary" size="md" onClick={onDone}>
             {labels.done}
           </Button>
         </>
-      )}
+      }
     >
       <div className={styles.content}>
         <p className={styles.description}>{labels.description}</p>

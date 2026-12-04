@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { AccountInformationPage } from "~/pages/AccountInformationPage/AccountInformationPage";
 
-export default function InformationPage() {
-  return (
-    <AccountPage title="Information">
-      <h1>Information</h1>
-    </AccountPage>
-  );
+export default function InformationRoute() {
+  return <AccountInformationPage />;
 }

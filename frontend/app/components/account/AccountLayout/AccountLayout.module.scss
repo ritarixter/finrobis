@@ -86,7 +86,7 @@
   padding: 12px;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: thin;
+  --ui-scrollbar-size: 8px;
 }
 
 .navItemWrapper {
@@ -298,7 +298,7 @@
 .languages {
   display: flex;
   padding: 3px;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sds-size-space-050, 2px);
   border-radius: 999px;
   border: 1px solid var(--sds-color-border-default-tertiary, #383838);
@@ -316,7 +316,6 @@
 .languages button[aria-pressed="true"] {
   background: #292929;
   color: #fff;
-  transform: none;
 }
 
 .languages button:not([aria-pressed="true"]) {

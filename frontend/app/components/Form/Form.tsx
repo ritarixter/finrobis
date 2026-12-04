@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import styles from "./Form.module.scss";
-import { Button, ThemeButton } from "../ui/Button/Button";
+import { Button } from "../ui/Button/Button";
+import { ThemeButton } from "../ui/Button/ThemeButton";
 
 const MAX_MESSAGE_LENGTH = 200;
 const COUNTER_THRESHOLD = 100;
@@ -106,7 +107,7 @@ export function Form({
         ta.style.height = `${ta.scrollHeight}px`;
       }
     },
-    [handleChange]
+    [handleChange, isContactVariant]
   );
 
   const handleFocus = useCallback((field: keyof FormData) => {

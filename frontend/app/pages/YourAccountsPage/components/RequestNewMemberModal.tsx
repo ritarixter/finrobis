@@ -19,11 +19,7 @@ export function RequestNewMemberModal({ open, onClose }: RequestNewMemberModalPr
   const [role, setRole] = useState("");
 
   const canSend = Boolean(
-    firstName.trim() &&
-      lastName.trim() &&
-      email.trim() &&
-      companyName.trim() &&
-      role
+    firstName.trim() && lastName.trim() && email.trim() && companyName.trim() && role
   );
 
   const handleClose = () => {

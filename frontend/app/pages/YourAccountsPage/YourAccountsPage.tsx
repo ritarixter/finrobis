@@ -49,7 +49,12 @@ export function YourAccountsPage() {
   const applyFilters = () => setAppliedFilters({ email, from, to });
 
   return (
-    <AccountPage title={copy.headerTitle} titleAddon={copy.headerBadge} showBack backTo={buildHref("/account/settings")}>
+    <AccountPage
+      title={copy.headerTitle}
+      titleAddon={copy.headerBadge}
+      showBack
+      backTo={buildHref("/account/settings")}
+    >
       <section className={styles.membersCard} aria-labelledby="your-accounts-members-title">
         <header className={styles.cardHeader}>
           <h1 id="your-accounts-members-title">{copy.members}</h1>
@@ -87,7 +92,9 @@ export function YourAccountsPage() {
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
               />
-              <span className={styles.dateSeparator} aria-hidden="true">–</span>
+              <span className={styles.dateSeparator} aria-hidden="true">
+                –
+              </span>
               <DateField
                 id="members-to-date"
                 aria-label={copy.toUtc}
@@ -105,7 +112,11 @@ export function YourAccountsPage() {
             <ActionButton appearance="primary" size="sm" onClick={applyFilters}>
               {copy.apply}
             </ActionButton>
-            <ActionButton appearance="outline" size="sm" onClick={() => setRequestNewMemberOpen(true)}>
+            <ActionButton
+              appearance="outline"
+              size="sm"
+              onClick={() => setRequestNewMemberOpen(true)}
+            >
               {copy.requestNewMember}
             </ActionButton>
           </div>
@@ -171,19 +182,19 @@ export function YourAccountsPage() {
           </span>
           <div className={styles.pageSizeGroup}>
             <label htmlFor="members-records-per-page">{copy.recordsPerPage}</label>
-              <SelectField
-                id="members-records-per-page"
-                aria-label={copy.recordsPerPage}
-                sizeVariant="compact"
-                fieldClassName={styles.pageSizeSelect}
-                value={recordsPerPage}
-                onChange={(event) => setRecordsPerPage(event.target.value)}
-                options={[
-                  { value: "10", label: "10" },
-                  { value: "20", label: "20" },
-                  { value: "50", label: "50" },
-                ]}
-              />
+            <SelectField
+              id="members-records-per-page"
+              aria-label={copy.recordsPerPage}
+              sizeVariant="compact"
+              fieldClassName={styles.pageSizeSelect}
+              value={recordsPerPage}
+              onChange={(event) => setRecordsPerPage(event.target.value)}
+              options={[
+                { value: "10", label: "10" },
+                { value: "20", label: "20" },
+                { value: "50", label: "50" },
+              ]}
+            />
           </div>
           <div className={styles.pageControls}>
             <ActionButton appearance="outline" size="sm" className={styles.previousButton} disabled>

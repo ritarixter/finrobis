@@ -3,6 +3,7 @@ import beneficiaryWallet from "~/assets/ui-icons/beneficiary-wallet.svg";
 import backChevron from "~/assets/ui-icons/back-chevron.svg";
 import bell from "~/assets/ui-icons/bell.svg";
 import calendar from "~/assets/ui-icons/calendar.svg";
+import check from "~/assets/ui-icons/check.svg";
 import chevronDown from "~/assets/ui-icons/chevron-down.svg";
 import chevronUp from "~/assets/ui-icons/chevron-up.svg";
 import close from "~/assets/ui-icons/close.svg";
@@ -10,6 +11,11 @@ import copy from "~/assets/ui-icons/copy.svg";
 import coolingOff from "~/assets/ui-icons/cooling-off.svg";
 import coolingOffSmall from "~/assets/ui-icons/cooling-off-small.svg";
 import download from "~/assets/ui-icons/download.svg";
+import documentIcon from "~/assets/ui-icons/document.svg";
+import lockIcon from "~/assets/ui-icons/lock.svg";
+import mailIcon from "~/assets/ui-icons/mail.svg";
+import monitorIcon from "~/assets/ui-icons/monitor.svg";
+import phoneIcon from "~/assets/ui-icons/phone.svg";
 import edit from "~/assets/ui-icons/edit.svg";
 import emailConfirmation from "~/assets/ui-icons/email-confirmation.svg";
 import emailConfirmationSmall from "~/assets/ui-icons/email-confirmation-small.svg";
@@ -42,6 +48,7 @@ export const iconAssets = {
   "back-chevron": backChevron,
   bell,
   calendar,
+  check,
   "chevron-down": chevronDown,
   "chevron-up": chevronUp,
   close,
@@ -49,6 +56,11 @@ export const iconAssets = {
   "cooling-off": coolingOff,
   "cooling-off-small": coolingOffSmall,
   download,
+  document: documentIcon,
+  lock: lockIcon,
+  mail: mailIcon,
+  monitor: monitorIcon,
+  phone: phoneIcon,
   edit,
   "email-confirmation": emailConfirmation,
   "email-confirmation-small": emailConfirmationSmall,

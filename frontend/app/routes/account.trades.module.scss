@@ -99,7 +99,7 @@
   align-self: end;
 }
 
-.currencySelector select {
+.currencySelector [data-ui-select-trigger] {
   min-height: 30px;
   padding-left: 9px;
   border-color: #3a3a3a;
@@ -229,8 +229,6 @@
 .historyTableScroller {
   min-width: 0;
   overflow-x: auto;
-  scrollbar-color: var(--ui-border-strong) transparent;
-  scrollbar-width: thin;
 }
 
 .walletTable,
@@ -399,7 +397,7 @@
   width: 44px;
 }
 
-.pageSizeSelect select {
+.pageSizeSelect [data-ui-select-trigger] {
   min-height: 23px;
   padding: 0 17px 0 6px;
   font-size: 9px;

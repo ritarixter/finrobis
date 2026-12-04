@@ -53,6 +53,12 @@ import {
   variant (14px label and value). `InputField` and `SelectField` support
   `sizeVariant="large"` (account forms and modals) and `sizeVariant="compact"`
   (filters).
+- `SelectField` renders a custom dropdown (combobox button + listbox in a
+  portal, flips upward near the viewport edge, keyboard: arrows, Home/End,
+  Enter/Space, Escape, type-ahead). A visually hidden native `<select>` keeps
+  `name`, `required` validation, `ref` and `onChange(event)` working. Style the
+  visible control from a page via `className` or
+  `.yourField [data-ui-select-trigger]`, never via a `select` tag selector.
 - `FieldGrid`: responsive 1–3 column field layout; collapses to one column.
 - `Switch`: controlled or uncontrolled native checkbox with a visual switch.
 - `DropdownMenu` and `DropdownItem`: account/action menus. Menu header/items
@@ -123,5 +129,8 @@ import {
   belong inside UI Kit components.
 - Prefer semantic native controls. Keep focus-visible styling and accessible
   names intact.
+- Inner scroll areas get the shared custom scrollbar from `styles/global.scss`.
+  Do not set `scrollbar-width`/`scrollbar-color` in components (in Chromium
+  they disable it); to change thickness set `--ui-scrollbar-size`.
 - Add icons as standalone SVG assets and register them in `Icon/iconAssets`.
 - Extend existing components instead of creating visually duplicated controls.

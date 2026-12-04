@@ -1,4 +1,5 @@
-import { Button, ThemeButton } from "~/components/ui/Button/Button";
+import { Button } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 import { MarketDataCard } from "~/components/MarketDataCard/MarketDataCard";
 import { ItemText } from "~/components/ItemText/ItemText";
 import { Form } from "~/components/Form/Form";

@@ -149,8 +149,9 @@
   box-shadow: 0 0 0 4px var(--ui-focus-ring);
 }
 
-.uiKit:active:not(:disabled),
-.uiKit.active:not(:disabled) {
+/* Press feedback only. `.active` is a persistent selected state (toggles,
+   open menus) and must not shift the control. */
+.uiKit:active:not(:disabled) {
   transform: translateY(1px);
 }
 

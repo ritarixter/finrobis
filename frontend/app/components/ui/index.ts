@@ -1,11 +1,10 @@
+export { ThemeButton } from "./Button/ThemeButton";
+export { Button, type ButtonAppearance, type ButtonProps, type ButtonSize } from "./Button/Button";
 export {
-  Button,
-  ThemeButton,
-  type ButtonAppearance,
-  type ButtonProps,
-  type ButtonSize,
-} from "./Button/Button";
-export { TradeButton, type TradeButtonProps, type TradeButtonVariant } from "./TradeButton/TradeButton";
+  TradeButton,
+  type TradeButtonProps,
+  type TradeButtonVariant,
+} from "./TradeButton/TradeButton";
 export { SaveButton, type SaveButtonProps } from "./SaveButton/SaveButton";
 export { Icon, type IconProps } from "./Icon/Icon";
 export { iconAssets, type IconName } from "./Icon/iconAssets";

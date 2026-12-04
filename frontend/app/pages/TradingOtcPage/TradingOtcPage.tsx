@@ -5,7 +5,7 @@ import { ItemTextWithImageList } from "~/components/ItemTextWithImageList/ItemTe
 import { SlideImageList } from "~/components/SlideImageList/SlideImageList";
 import { Questions } from "~/components/Questions/Questions";
 import { useLang } from "~/hooks/useLang";
-import { ThemeButton } from "~/components/ui/Button/Button";
+import { ThemeButton } from "~/components/ui/Button/ThemeButton";
 import { useScrollCardMotion } from "~/hooks/useScrollCardMotion";
 
 import styles from "./TradingOtcPage.module.scss";
