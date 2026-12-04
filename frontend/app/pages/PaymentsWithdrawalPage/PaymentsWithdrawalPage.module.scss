@@ -1,0 +1,221 @@
+.withdrawalCard {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #1c1c1c;
+}
+
+.cardHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.withdrawalForm { padding-top: 18px; }
+
+.fields {
+  grid-template-areas:
+    "currency beneficiary"
+    "disclaimer disclaimer"
+    "gross net"
+    "method reference"
+    "details details"
+    "notes notes"
+    "submit submit";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+}
+
+.cryptoFields {
+  grid-template-areas:
+    "cryptoCurrency cryptoAddress"
+    "cryptoAddressHint cryptoAddressHint"
+    "cryptoGross cryptoNet"
+    "cryptoNetwork ."
+    "cryptoDetails cryptoDetails"
+    "cryptoNotes cryptoNotes"
+    "cryptoSubmit cryptoSubmit";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 12px;
+}
+
+.field { gap: 6px; }
+
+.field :global(label) {
+  color: #b3b3b3;
+  font-size: 11px;
+}
+
+.currencyField { grid-area: currency; }
+.beneficiaryField { grid-area: beneficiary; }
+.grossField { grid-area: gross; }
+.netField { grid-area: net; }
+.netField > div:first-child { min-height: 26px; }
+.methodField { grid-area: method; }
+.referenceField { grid-area: reference; }
+.cryptoCurrencyField { grid-area: cryptoCurrency; }
+.cryptoAddressField { grid-area: cryptoAddress; }
+.cryptoGrossField { grid-area: cryptoGross; }
+.cryptoNetField { grid-area: cryptoNet; }
+.cryptoNetworkField { grid-area: cryptoNetwork; }
+
+.cryptoAddressHint {
+  grid-area: cryptoAddressHint;
+  margin: -6px 0 0;
+  color: #b3b3b3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cryptoDetails {
+  grid-area: cryptoDetails;
+  min-width: 0;
+  margin: 0;
+}
+
+.cryptoNotesField { grid-area: cryptoNotes; }
+
+.cryptoFields .submitRow { grid-area: cryptoSubmit; }
+
+.control {
+  min-height: 42px;
+  border-radius: 8px;
+  background: #232323;
+  font-size: 12px;
+}
+
+.control::placeholder { color: #8f8f8f; }
+
+.grossField .control[type="number"] { appearance: textfield; }
+.grossField .control[type="number"]::-webkit-inner-spin-button,
+.grossField .control[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.disclaimer {
+  grid-area: disclaimer;
+  margin: -2px 0 0;
+  color: #b3b3b3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.details {
+  grid-area: details;
+  min-width: 0;
+  margin: 0;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 36px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #262626;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.detailRow dt { color: #b3b3b3; }
+
+.detailRow dd {
+  margin: 0;
+  color: var(--ui-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.notesField { grid-area: notes; }
+
+.notesControl {
+  min-height: 78px;
+  border-radius: 8px;
+  background: #232323;
+  font-size: 12px;
+}
+
+.notesField textarea {
+  min-height: 78px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.notesField > div:last-child { font-size: 10px; }
+
+.submitRow {
+  grid-area: submit;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.submitRow button {
+  min-height: 40px;
+  min-width: 87px;
+  padding-inline: 18px;
+  border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+  .fields {
+    grid-template-areas:
+      "currency beneficiary"
+      "disclaimer disclaimer"
+      "gross net"
+      "method reference"
+      "details details"
+      "notes notes"
+      "submit submit";
+  }
+}
+
+@media (max-width: 620px) {
+  .withdrawalCard { padding: 16px; }
+
+  .cardHeader { gap: 8px; }
+
+  .fields {
+    grid-template-areas:
+      "currency"
+      "beneficiary"
+      "disclaimer"
+      "gross"
+      "net"
+      "method"
+      "reference"
+      "details"
+      "notes"
+      "submit";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .cryptoFields {
+    grid-template-areas:
+      "cryptoCurrency"
+      "cryptoAddress"
+      "cryptoAddressHint"
+      "cryptoGross"
+      "cryptoNet"
+      "cryptoNetwork"
+      "cryptoDetails"
+      "cryptoNotes"
+      "cryptoSubmit";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .detailRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

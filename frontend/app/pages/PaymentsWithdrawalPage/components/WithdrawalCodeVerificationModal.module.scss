@@ -1,0 +1,95 @@
+.verificationModal {
+  padding: 20px;
+}
+
+.verificationModal > header {
+  align-items: center;
+}
+
+.verificationModal > header h2 {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.verificationModal > div {
+  padding-top: 20px;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.description {
+  margin: 0 0 22px;
+  color: var(--ui-text-secondary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.codeInput {
+  margin-inline: auto;
+}
+
+.timer {
+  display: flex;
+  margin: 16px 0 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--ui-text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.timer strong {
+  color: var(--ui-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  min-height: 40px;
+  padding-top: 22px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.footer > button {
+  height: 40px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.resendButton {
+  width: 128px;
+}
+
+.submitButton {
+  width: 126px;
+}
+
+@media (max-width: 480px) {
+  .verificationModal {
+    padding: 18px;
+  }
+
+  .description {
+    max-width: 280px;
+    margin-bottom: 20px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .footer > button {
+    flex: 0 0 auto;
+  }
+}

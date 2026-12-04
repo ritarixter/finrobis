@@ -25,6 +25,17 @@ type FieldChromeProps = {
 };
 
 export type FieldControlSize = "md" | "lg";
+export type FieldSizeVariant = "standard" | "large" | "compact";
+
+function getSizeVariantClassName(sizeVariant: FieldSizeVariant, className = "") {
+  const variantClassName =
+    sizeVariant === "large"
+      ? styles.largeField
+      : sizeVariant === "compact"
+        ? styles.compactField
+        : "";
+  return `${className} ${variantClassName}`.trim();
+}
 
 function FieldChrome({
   id,
@@ -78,6 +89,8 @@ export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   fieldClassName?: string;
   /** `lg`: 46px control, 14px label/value (auth forms). Defaults to `md`. */
   controlSize?: FieldControlSize;
+  /** Account form scale: `large` for settings/modals, `compact` for filters. */
+  sizeVariant?: FieldSizeVariant;
 }
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function InputField(
@@ -91,6 +104,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
     trailingContent,
     fieldClassName,
     controlSize,
+    sizeVariant = "standard",
     className = "",
     required,
     disabled,
@@ -111,7 +125,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
       helperText={helperText}
       error={error}
       action={action}
-      className={fieldClassName}
+      className={getSizeVariantClassName(sizeVariant, fieldClassName)}
       controlSize={controlSize}
     >
       <div className={styles.control}>
@@ -147,6 +161,7 @@ export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement
   options: SelectOption[];
   placeholder?: string;
   fieldClassName?: string;
+  sizeVariant?: FieldSizeVariant;
 }
 
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
@@ -159,6 +174,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
     options,
     placeholder,
     fieldClassName,
+    sizeVariant = "standard",
     className = "",
     required,
     ...props
@@ -177,7 +193,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
       helperText={helperText}
       error={error}
       action={action}
-      className={fieldClassName}
+      className={getSizeVariantClassName(sizeVariant, fieldClassName)}
     >
       <div className={styles.control}>
         <select

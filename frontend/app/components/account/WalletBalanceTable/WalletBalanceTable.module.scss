@@ -20,6 +20,7 @@
 }
 
 .tableScroller {
+  position: relative;
   width: 100%;
   overflow-x: auto;
   scrollbar-width: thin;

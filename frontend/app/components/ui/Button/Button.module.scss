@@ -66,6 +66,17 @@
   color: var(--ui-bg);
 }
 
+.save {
+  width: 72px;
+  min-height: 40px;
+  padding-inline: 18px;
+  gap: 8px;
+  border: 1px solid color(srgb 0 0 0 / 0);
+  border-radius: 999px;
+  background: color(srgb 0.7922 1 0.2);
+  color: var(--ui-bg);
+}
+
 .secondary {
   border-color: var(--ui-border);
   background: transparent;
@@ -88,6 +99,40 @@
   color: var(--ui-danger);
 }
 
+.uiKit.max {
+  width: 39px;
+  min-width: 39px;
+  min-height: 26px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-accent);
+  font-family: "Lexend", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17.4px;
+}
+
+.uiKit.back {
+  display: flex;
+  width: fit-content;
+  height: 40px;
+  padding: 0 18px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sds-size-space-200, 8px);
+  border: 1px solid var(--sds-color-border-default-tertiary, #383838);
+  border-radius: 999px;
+  background: transparent;
+  color: #b3b3b3;
+  font-family: "Lexend", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 18.85px;
+}
+
 .fullWidth {
   width: 100%;
 }
@@ -107,6 +152,14 @@
 .uiKit:active:not(:disabled),
 .uiKit.active:not(:disabled) {
   transform: translateY(1px);
+}
+
+.uiKit.max:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 16%, transparent);
+}
+
+.uiKit.back:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-text) 7%, transparent);
 }
 
 .uiKit:disabled,
@@ -137,6 +190,10 @@
     background: var(--ui-accent-hover);
   }
 
+  .save:hover:not(:disabled) {
+    background: var(--ui-accent-hover);
+  }
+
   .secondary:hover:not(:disabled),
   .filled:hover:not(:disabled) {
     border-color: var(--ui-border-strong);
@@ -145,6 +202,17 @@
 
   .ghost:hover:not(:disabled) {
     background: var(--ui-surface);
+    color: var(--ui-text);
+  }
+
+  .uiKit.max:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+    color: var(--ui-accent);
+  }
+
+  .uiKit.back:hover:not(:disabled) {
+    border-color: #555;
+    background: color-mix(in srgb, var(--ui-text) 4%, transparent);
     color: var(--ui-text);
   }
 

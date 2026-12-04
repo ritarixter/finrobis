@@ -1,0 +1,22 @@
+.tradeButton.tradeButton {
+  width: 144px;
+  min-width: 144px;
+  min-height: 40px;
+  padding: 0 18px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  letter-spacing: -0.07px;
+}
+
+.tradeButton.tradeButton > span:first-child {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20.3px;
+  letter-spacing: -0.07px;
+}
+
+.tradeButton.compact {
+  width: 100px;
+  min-width: 100px;
+}

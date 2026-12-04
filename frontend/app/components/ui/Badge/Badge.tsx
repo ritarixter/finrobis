@@ -9,7 +9,8 @@ export type BadgeTone =
   | "processing"
   | "reversed"
   | "rejected"
-  | "verified";
+  | "verified"
+  | "available";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;

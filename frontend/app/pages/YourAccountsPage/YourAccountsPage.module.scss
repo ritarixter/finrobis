@@ -1,0 +1,379 @@
+.membersCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background: #1c1c1c;
+}
+
+.cardHeader {
+  display: flex;
+  min-height: 86px;
+  padding: 16px 20px;
+  align-items: center;
+  border-bottom: 1px solid #262626;
+}
+
+.cardHeader h1 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.filters {
+  display: flex;
+  min-width: 0;
+  padding: 16px 20px;
+  align-items: end;
+  gap: 14px;
+  border-bottom: 1px solid #303030;
+}
+
+.emailFilter {
+  width: 205px;
+  flex: 0 0 205px;
+}
+
+.periodFilter {
+  display: flex;
+  width: 272px;
+  flex: 0 0 272px;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.periodTabs {
+  width: 100%;
+}
+
+.dateFilters {
+  display: grid;
+  width: 272px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.dateSeparator {
+  padding-inline: 1px;
+  color: var(--ui-text-muted);
+  font-size: 12px;
+}
+
+.filterActions {
+  display: flex;
+  min-width: 0;
+  margin-left: auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.tableScroller {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.membersTable {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  color: var(--ui-text-secondary);
+  font-size: 13px;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.membersTable thead {
+  background: #222323;
+}
+
+.membersTable th,
+.membersTable td {
+  padding: 12px 13px;
+  border-bottom: 1px solid #303030;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.membersTable thead th {
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.membersTable th:first-child,
+.membersTable td:first-child {
+  width: 18.3%;
+  padding-left: 20px;
+}
+
+.membersTable th:nth-child(2),
+.membersTable td:nth-child(2) {
+  width: 16.8%;
+}
+
+.membersTable th:nth-child(3),
+.membersTable td:nth-child(3) {
+  width: 26.3%;
+}
+
+.membersTable th:nth-child(4),
+.membersTable td:nth-child(4) {
+  width: 25.5%;
+}
+
+.membersTable th:last-child,
+.membersTable td:last-child {
+  width: 13.1%;
+  padding-right: 20px;
+}
+
+.membersTable tbody td {
+  color: var(--ui-text);
+}
+
+.timestampDate,
+.timestampTime {
+  display: block;
+}
+
+.timestampTime {
+  margin-top: 2px;
+  color: var(--ui-text-muted);
+  font-size: 12px;
+}
+
+.mobileCellLabel { display: none; }
+
+.emailLink {
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.emptyState {
+  height: 74px;
+  color: var(--ui-text-muted) !important;
+  text-align: center;
+}
+
+.tableFooter {
+  display: flex;
+  min-height: 65px;
+  padding: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.resultCount,
+.pageSizeGroup,
+.pageControls {
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+}
+
+.pageSizeGroup,
+.pageControls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageSizeGroup label {
+  white-space: nowrap;
+}
+
+.pageSizeSelect {
+  width: 68px;
+  flex: 0 0 68px;
+}
+
+.pageSizeGroup > * {
+  flex: 0 0 auto;
+}
+
+.pageControls {
+  gap: 10px;
+}
+
+.pageIndicator {
+  min-width: 30px;
+  color: var(--ui-text);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.previousButton {
+  min-width: 81px;
+}
+
+.nextButton {
+  min-width: 70px;
+}
+
+@media (max-width: 1180px) {
+  .filters {
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .filterActions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 720px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .emailFilter,
+  .periodFilter,
+  .dateFilters {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .filterActions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .periodTabs {
+    max-width: 100%;
+  }
+
+  .tableFooter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pageSizeGroup,
+  .pageControls { width: 100%; }
+
+  .tableScroller { overflow-x: clip; }
+
+  .membersTable,
+  .membersTable thead,
+  .membersTable tbody,
+  .membersTable tr,
+  .membersTable th,
+  .membersTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .membersTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .membersTable tbody {
+    display: grid;
+    gap: 12px;
+    padding: 14px 20px;
+  }
+
+  .membersTable tbody tr {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px 12px;
+    border: 1px solid #303030;
+    border-radius: 10px;
+    background: #202121;
+  }
+
+  .membersTable th:first-child,
+  .membersTable td:first-child,
+  .membersTable th:nth-child(2),
+  .membersTable td:nth-child(2),
+  .membersTable th:nth-child(3),
+  .membersTable td:nth-child(3),
+  .membersTable th:nth-child(4),
+  .membersTable td:nth-child(4),
+  .membersTable th:last-child,
+  .membersTable td:last-child {
+    width: auto;
+    min-width: 0;
+    padding: 10px 0;
+  }
+
+  .membersTable tbody td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    color: var(--ui-text);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .membersTable tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .membersTable tbody tr:last-child td:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .mobileCellLabel {
+    display: block;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .membersTable tbody td.emptyState {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 20px 8px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .cardHeader,
+  .filters,
+  .tableFooter {
+    padding-inline: 12px;
+  }
+
+  .pageSizeGroup {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pageControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .membersTable tbody { padding-inline: 12px; }
+
+  .membersTable tbody tr { grid-template-columns: minmax(0, 1fr); }
+
+  .membersTable tbody td:first-child,
+  .membersTable tbody td.emptyState {
+    grid-column: 1;
+  }
+
+  .membersTable tbody tr:last-child td:nth-last-child(2) {
+    border-bottom: 1px solid #303030;
+  }
+}

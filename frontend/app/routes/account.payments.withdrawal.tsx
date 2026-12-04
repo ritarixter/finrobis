@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { PaymentsWithdrawalPage } from "~/pages/PaymentsWithdrawalPage/PaymentsWithdrawalPage";
 
-export default function WithdrawalPage() {
-  return (
-    <AccountPage title="Withdrawal" showBack backTo="/account/payments">
-      <h1>Withdrawal</h1>
-    </AccountPage>
-  );
+export default function WithdrawalRoute() {
+  return <PaymentsWithdrawalPage />;
 }

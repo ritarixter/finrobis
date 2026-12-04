@@ -31,6 +31,14 @@ export interface ModalProps {
   children: ReactNode;
   onClose: () => void;
   titleIcon?: IconName | ReactElement;
+  /**
+   * Custom footer content. `undefined` renders the default Close/action
+   * buttons, `null` hides the footer, anything else is placed inside the
+   * shared footer container.
+   */
+  footer?: ReactNode;
+  /** Extra class for the footer container (layout of a custom footer). */
+  footerClassName?: string;
   action?: () => void;
   actionText?: ReactNode;
   actionDisabled?: boolean;
@@ -41,7 +49,6 @@ export interface ModalProps {
   closeOnEscape?: boolean;
   maxWidth?: number | string;
   className?: string;
-  footer?: ReactNode;
 }
 
 export function Modal({
@@ -50,6 +57,8 @@ export function Modal({
   children,
   onClose,
   titleIcon,
+  footer,
+  footerClassName = "",
   action,
   actionText,
   actionDisabled = false,
@@ -60,10 +69,19 @@ export function Modal({
   closeOnEscape = true,
   maxWidth = 720,
   className = "",
-  footer,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Keep the latest handlers in refs so that an inline `onClose` (a new
+  // function on every parent render) does not re-run the focus effect and
+  // steal focus from the field the user is typing in.
+  const onCloseRef = useRef(onClose);
+  const closeOnEscapeRef = useRef(closeOnEscape);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    closeOnEscapeRef.current = closeOnEscape;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -79,9 +97,9 @@ export function Modal({
     document.body.style.overflow = "hidden";
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && closeOnEscape) {
+      if (event.key === "Escape" && closeOnEscapeRef.current) {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -120,7 +138,7 @@ export function Modal({
         previouslyFocusedElement.focus();
       }
     };
-  }, [closeOnEscape, onClose, open]);
+  }, [open]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -168,7 +186,7 @@ export function Modal({
         <div className={styles.content}>{children}</div>
 
         {footer === undefined ? (
-          <footer className={styles.footer}>
+          <footer className={`${styles.footer} ${footerClassName}`}>
             <Button appearance="secondary" size="md" onClick={onClose}>
               {closeText}
             </Button>
@@ -185,7 +203,7 @@ export function Modal({
             ) : null}
           </footer>
         ) : footer === null ? null : (
-          <footer className={styles.footer}>{footer}</footer>
+          <footer className={`${styles.footer} ${footerClassName}`}>{footer}</footer>
         )}
       </div>
     </div>,

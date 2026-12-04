@@ -127,12 +127,83 @@
 }
 
 .submitButton {
-  min-width: 108px;
-  min-height: 30px;
   margin: 10px 0 0 auto;
-  padding-inline: 18px;
-  border-radius: var(--ui-radius-pill);
+}
+
+.quoteCard {
+  margin-top: 12px;
+  padding: 10px 10px 8px;
+  border: 1px solid #34392c;
+  border-radius: 8px;
+  background: #202218;
+}
+
+.quoteHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+
+.quoteHeader h3 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.quoteHeader > span {
+  color: var(--ui-accent);
+  font-size: 9px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.quoteDetails {
+  margin: 0;
+}
+
+.quoteDetails > div {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid #34392c;
   font-size: 10px;
+  line-height: 1.35;
+}
+
+.quoteDetails dt {
+  color: var(--ui-text-secondary);
+}
+
+.quoteDetails dd {
+  margin: 0;
+  color: var(--ui-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.quoteActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .quoteDetails > div {
+    gap: 8px;
+    font-size: 9px;
+  }
+
+  .quoteActions > * {
+    flex: 1 1 auto;
+  }
 }
 
 .walletCard {

@@ -17,43 +17,59 @@ import {
   InputField,
   Modal,
   NavigationButton,
+  SaveButton,
   SelectField,
   Switch,
   Tabs,
   TextareaField,
+  TradeButton,
 } from "~/components/ui";
 ```
 
 ## Components
 
-- `Button`: `appearance` = `primary | secondary | ghost | filled | danger`;
+- `Button`: `appearance` = `primary | secondary | ghost | filled | danger | max | back`;
   `size` = `xs | sm | md | lg`; supports icons, full width, `pill`, active,
-  loading, and disabled. The legacy `ThemeButton` API remains supported.
-- `IconButton`: circular icon action with configurable control and icon sizes.
-  `label` is required for accessibility.
+  loading, and disabled. The `max` appearance is the compact 39×26 lime text
+  action used inside amount fields; `back` is the shared 94×40 account Back
+  control. The legacy `ThemeButton` API remains supported.
+- `TradeButton`: reusable primary Trade action with `standard` (144×40) and
+  `compact` (100×40) variants; use `disabled` for the reduced-opacity state.
+- `SaveButton`: reusable lime Save action with a pill shape; provide the
+  localized label as children. It uses the shared Button interaction states
+  and forwards standard button props.
+- `IconButton`: icon action with configurable control and icon sizes and
+  `circle | rounded` shape. `label` is required for accessibility.
 - `NavigationButton`: full-width sidebar item with icon, active, expanded,
   and badge states.
-- `ActionButton`: action/tab/pill variants from the application screens.
+- `ActionButton`: action/tab/pill variants from the application screens;
+  optional `iconSize` controls the leading icon dimensions; `size="sm"` uses
+  a 32px height for compact filters and pagination.
 - `LinkButton` and `SortButton`: inline references and table sorting.
   `LinkButton active` renders the current-page state (accent + underline).
 - `InputField`, `SelectField`, `TextareaField`, `DateField`: fluid-width
   labeled fields with helper, required, action, error, focus, hover, and
   disabled states. `InputField controlSize="lg"` gives the 46px auth-form
-  variant (14px label and value).
+  variant (14px label and value). `InputField` and `SelectField` support
+  `sizeVariant="large"` (account forms and modals) and `sizeVariant="compact"`
+  (filters).
 - `FieldGrid`: responsive 1–3 column field layout; collapses to one column.
 - `Switch`: controlled or uncontrolled native checkbox with a visual switch.
 - `DropdownMenu` and `DropdownItem`: account/action menus. Menu header/items
   accept external layout classes; item icon size is configurable.
-- `Tabs`: `segmented | underline | group`; controlled or uncontrolled,
-  keyboard accessible, optionally full width.
+- `Tabs`: `segmented | underline | group | filter | balance`; controlled or
+  uncontrolled, keyboard accessible, optionally full width. `balance` is the
+  compact Crypto/Fiat currency selector.
 - `CodeInput`: configurable OTP length with paste, arrows, backspace,
   controlled/uncontrolled values, and completion callback.
 - `Badge`: status tones matching pending, completed, failed, processing,
-  reversed, rejected, and verified states.
-- `Modal`: responsive dialog with a required title, close icon and Close
-  button. Content is passed through `children`; the title icon and primary
-  action are optional. It traps focus, closes on Escape or overlay click, and
-  restores focus to the trigger.
+  reversed, rejected, verified, and available states.
+- `Modal`: responsive dialog with a required title and close icon. Content is
+  passed through `children`; the title icon, primary action, and custom footer
+  are optional. Omit `footer` for the default Close/action buttons, pass `null`
+  to hide it, or pass buttons to place them in the shared footer container
+  (style its layout with `footerClassName`, never with a nested `<footer>`). It traps focus, closes on Escape or overlay click, and restores
+  focus to the trigger.
 - `Icon`: typed registry backed by individual SVG files in
   `app/assets/ui-icons/`.
 

@@ -1,9 +1,5 @@
-import { AccountPage } from "~/components/account";
+import { Outlet } from "react-router";
 
-export default function PaymentsPage() {
-  return (
-    <AccountPage title="Payments">
-      <h1>Payments</h1>
-    </AccountPage>
-  );
+export default function PaymentsLayout() {
+  return <Outlet />;
 }
