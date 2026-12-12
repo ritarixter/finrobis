@@ -1,5 +1,8 @@
+import type { Period } from '../http/period.js';
 import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
+import { transaction, lockSession } from '../commands.js';
+import type { Actor } from '../commands.js';
 import type { Session } from '../auth/auth.service.js';
 import { digestToken } from '../auth/crypto.js';
 import { POSTGRES_POOL } from '../infrastructure.js';
@@ -69,7 +72,7 @@ export class SupportService {
     @Inject(OperationsService) private readonly operations: OperationsService,
   ) {}
 
-  private async scope(db: Pool | PoolClient, session: Session, clientId: string, lock = false): Promise<Scope> {
+  private async scope(db: Pool | PoolClient, session: Pick<Session, 'userId' | 'audience'>, clientId: string, lock = false): Promise<Scope> {
     if (session.audience === 'customer') {
       const link = await db.query(
         `SELECT id FROM client_identity.memberships
@@ -98,36 +101,41 @@ export class SupportService {
   private async ticket(db: Pool | PoolClient, clientId: string, ticketId: string, scope: Scope, lock = false): Promise<Ticket> {
     const { rows: [ticket] } = await db.query<Ticket>(
       `SELECT ${ticketFields} FROM support.tickets
-       WHERE client_id = $1 AND id = $2 AND ($3 OR queue = ANY($4::text[]))${lock ? ' FOR UPDATE' : ''}`,
+       WHERE client_id = $1 AND id = $2 AND ($3 OR queue = ANY($4::text[]))${lock ? ' FOR UPDATE' : ' FOR SHARE'}`,
       [clientId, ticketId, scope.customer || scope.queues.includes('support'), scope.queues],
     );
     if (!ticket) throw new NotFoundException('Ticket not found');
     return ticket;
   }
 
-  async list(session: Session, clientId: string, status?: Status, queue?: Queue, after?: string) {
-    const scope = await this.scope(this.postgres, session, clientId);
-    if (scope.customer && queue) throw new ForbiddenException();
-    const { rows } = await this.postgres.query<Ticket>(
-      `SELECT ${ticketFields} FROM support.tickets
-       WHERE client_id = $1 AND ($2 OR queue = ANY($3::text[]))
-         AND ($4::text IS NULL OR status = $4)
-         AND ($5::text IS NULL OR queue = $5)
-         AND ($6::uuid IS NULL OR (created_at, id) > (
-           SELECT created_at, id FROM support.tickets WHERE client_id = $1 AND id = $6
-             AND ($2 OR queue = ANY($3::text[]))
-         ))
-       ORDER BY created_at, id LIMIT 51`,
-      [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after],
-    );
-    return {
-      tickets: rows.slice(0, 50).map((row) => visibleTicket(row, scope.customer)),
-      nextCursor: rows.length > 50 ? rows[49]!.id : null,
-    };
+  async list(session: Actor, clientId: string, dates: Period, order: 'oldest' | 'newest', status?: Status, queue?: Queue, after?: string) {
+    return transaction(this.postgres, async db => {
+      await lockSession(db, session);
+      const scope = await this.scope(db, session, clientId, true);
+      if (scope.customer && queue) throw new ForbiddenException();
+      const { rows } = await db.query<Ticket>(
+        `SELECT ${ticketFields} FROM support.tickets
+         WHERE client_id = $1 AND ($2 OR queue = ANY($3::text[]))
+           AND ($4::text IS NULL OR status = $4)
+           AND ($5::text IS NULL OR queue = $5)
+           AND ($7::timestamptz IS NULL OR created_at >= $7) AND ($8::timestamptz IS NULL OR created_at < $8)
+           AND ($6::uuid IS NULL OR (created_at, id) ${order === 'newest' ? '<' : '>'} (
+             SELECT created_at, id FROM support.tickets WHERE client_id = $1 AND id = $6
+               AND ($2 OR queue = ANY($3::text[]))
+           ))
+         ORDER BY ${order === 'newest' ? 'created_at DESC, id DESC' : 'created_at, id'} LIMIT 51`,
+        [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after, dates.start, dates.end],
+      );
+      return {
+        tickets: rows.slice(0, 50).map((row) => visibleTicket(row, scope.customer)),
+        nextCursor: rows.length > 50 ? rows[49]!.id : null,
+      };
+    });
   }
 
-  async listQueue(session: Session, queue: Queue, status?: Status, after?: string) {
+  async listQueue(session: Session, queue: Queue, dates: Period, order: 'oldest' | 'newest', status?: Status, after?: string) {
     if (session.audience !== 'staff') throw new ForbiddenException();
+    const sort = order === 'newest' ? '"createdAt" DESC, id DESC' : '"createdAt", id';
     const { rows: [page] } = await this.postgres.query<{ allowed: boolean; tickets: Ticket[] }>(
       `WITH permitted AS MATERIALIZED (
          SELECT DISTINCT g.client_id FROM auth.staff_profile_grants AS g
@@ -139,12 +147,13 @@ export class SupportService {
        ), selected AS (
          SELECT * FROM scoped
          WHERE ($4::text IS NULL OR status = $4)
-           AND ($5::uuid IS NULL OR ("createdAt", id) > (SELECT "createdAt", id FROM scoped WHERE id = $5))
-         ORDER BY "createdAt", id LIMIT 51
+           AND ($6::timestamptz IS NULL OR "createdAt" >= $6) AND ($7::timestamptz IS NULL OR "createdAt" < $7)
+           AND ($5::uuid IS NULL OR ("createdAt", id) ${order === 'newest' ? '<' : '>'} (SELECT "createdAt", id FROM scoped WHERE id = $5))
+         ORDER BY ${sort} LIMIT 51
        )
        SELECT EXISTS (SELECT 1 FROM permitted) AS allowed,
-         COALESCE((SELECT json_agg(selected ORDER BY "createdAt", id) FROM selected), '[]') AS tickets`,
-      [session.userId, `support.queue.${queue}`, queue, status, after],
+         COALESCE((SELECT json_agg(selected ORDER BY ${sort}) FROM selected), '[]') AS tickets`,
+      [session.userId, `support.queue.${queue}`, queue, status, after, dates.start, dates.end],
     );
     if (!page?.allowed) throw new ForbiddenException();
     return {
@@ -153,45 +162,46 @@ export class SupportService {
     };
   }
 
-  async view(session: Session, clientId: string, ticketId: string, after?: string) {
-    const scope = await this.scope(this.postgres, session, clientId);
-    const ticket = await this.ticket(this.postgres, clientId, ticketId, scope);
-    const operation = scope.canViewOperation && ticket.operationId
-      ? await this.operations.findForClient(clientId, ticket.operationId)
-      : null;
-    const { rows } = await this.postgres.query<{
-      id: string; audience: 'customer' | 'staff'; actorId: string; kind: string;
-      body: string; detail: unknown; createdAt: Date; noteQueue: Queue | null;
-    }>(
-      `WITH visible AS NOT MATERIALIZED (
-         SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue",
-                created_at AS "createdAt"
-         FROM support.activity WHERE ticket_id = $1 AND (
-           ($2 AND kind IN ('created', 'reply')) OR
-           (NOT $2 AND (note_queue IS NULL OR note_queue = ANY($3::text[]))
-             AND (kind <> 'operation_linked' OR $5))
+  async view(session: Actor, clientId: string, ticketId: string, after?: string) {
+    return transaction(this.postgres, async db => {
+      await lockSession(db, session);
+      const scope = await this.scope(db, session, clientId, true);
+      const ticket = await this.ticket(db, clientId, ticketId, scope);
+      const operation = scope.canViewOperation && ticket.operationId
+        ? await this.operations.findForClient(clientId, ticket.operationId, db)
+        : null;
+      const { rows } = await db.query<{
+        id: string; audience: 'customer' | 'staff'; actorId: string; kind: string;
+        body: string; detail: unknown; createdAt: Date; noteQueue: Queue | null;
+      }>(
+        `WITH visible AS NOT MATERIALIZED (
+           SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue",
+                  created_at AS "createdAt"
+           FROM support.activity WHERE ticket_id = $1 AND (
+             ($2 AND kind IN ('created', 'reply')) OR
+             (NOT $2 AND (note_queue IS NULL OR note_queue = ANY($3::text[]))
+               AND (kind <> 'operation_linked' OR $5))
+           )
          )
-       )
-       SELECT * FROM visible WHERE ($4::uuid IS NULL OR ("createdAt", id) > (
-         SELECT "createdAt", id FROM visible WHERE id = $4
-       )) ORDER BY "createdAt", id LIMIT 51`,
-      [ticketId, scope.customer, scope.queues, after, scope.canViewOperation],
-    );
-    const page = rows.slice(0, 50);
-    return {
-      ticket: { ...visibleTicket(ticket, scope.customer), ...(operation ? { operation } : {}) },
-      activity: scope.customer
-        ? page.map(({ id, audience, kind, body, createdAt }) => ({ id, audience, kind, body, createdAt }))
-        : page,
-      nextCursor: rows.length > 50 ? page[49]!.id : null,
-    };
+         SELECT * FROM visible WHERE ($4::uuid IS NULL OR ("createdAt", id) > (
+           SELECT "createdAt", id FROM visible WHERE id = $4
+         )) ORDER BY "createdAt", id LIMIT 51`,
+        [ticketId, scope.customer, scope.queues, after, scope.canViewOperation],
+      );
+      const page = rows.slice(0, 50);
+      return {
+        ticket: { ...visibleTicket(ticket, scope.customer), ...(operation ? { operation } : {}) },
+        activity: scope.customer
+          ? page.map(({ id, audience, kind, body, createdAt }) => ({ id, audience, kind, body, createdAt }))
+          : page,
+        nextCursor: rows.length > 50 ? page[49]!.id : null,
+      };
+    });
   }
 
-  async mutate(session: Session, clientId: string, key: string, command: SupportCommand): Promise<Receipt> {
-    const db = await this.postgres.connect();
-    let discardConnection = false;
-    try {
-      await db.query('BEGIN');
+  async mutate(session: Actor, clientId: string, key: string, command: SupportCommand): Promise<Receipt> {
+    return transaction(this.postgres, async (db) => {
+      await lockSession(db, session);
       const scope = await this.scope(db, session, clientId, true);
       const ticket = command.kind === 'created' ? null : await this.ticket(db, clientId, command.ticketId, scope, true);
       if (!scope.customer && !scope.queues.includes('support') && !ticket) throw new ForbiddenException();
@@ -210,27 +220,15 @@ export class SupportService {
       );
       if (existing) {
         if (existing.fingerprint !== fingerprint) throw new ConflictException('Idempotency key already used');
-        await db.query('COMMIT');
         return { ticketId: existing.ticketId, activityId: existing.activityId };
       }
 
-      const receipt = await this.apply(db, session, clientId, key, fingerprint, command, ticket, scope);
-      await db.query('COMMIT');
-      return receipt;
-    } catch (error) {
-      try {
-        await db.query('ROLLBACK');
-      } catch {
-        discardConnection = true;
-      }
-      throw error;
-    } finally {
-      db.release(discardConnection);
-    }
+      return this.apply(db, session, clientId, key, fingerprint, command, ticket, scope);
+    });
   }
 
   private async apply(
-    db: PoolClient, session: Session, clientId: string, key: string,
+    db: PoolClient, session: Actor, clientId: string, key: string,
     fingerprint: string, command: SupportCommand, ticket: Ticket | null, scope: Scope,
   ): Promise<Receipt> {
     let ticketId: string;
@@ -290,9 +288,9 @@ export class SupportService {
     }
     const result = await db.query<{ id: string }>(
       `INSERT INTO support.activity
-         (ticket_id, client_id, actor_id, audience, kind, body, note_queue, detail, request_key, fingerprint)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [ticketId, clientId, session.userId, session.audience, command.kind, command.body, noteQueue, detail, key, fingerprint],
+         (ticket_id, client_id, actor_id, audience, kind, body, note_queue, detail, request_key, fingerprint, request_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+      [ticketId, clientId, session.userId, session.audience, command.kind, command.body, noteQueue, detail, key, fingerprint, session.requestId],
     );
     return { ticketId, activityId: result.rows[0]!.id };
   }
