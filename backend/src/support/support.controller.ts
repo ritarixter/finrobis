@@ -1,14 +1,39 @@
+import { ApiPeriod, period } from '../http/period.js';
+import { AuditRead } from '../http/audit.js';
+import { commandActor, commandKey, keyHeader } from '../commands.js';
 import {
   BadRequestException, Body, Controller, Get, Header, Headers, Inject, Param, ParseUUIDPipe,
   Post, Query, Req, UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { bodyRecord, SessionAudience, SessionGuard, textField } from '../auth/auth.http.js';
 import type { SessionRequest } from '../auth/auth.http.js';
+import { afterQuery, cursor, objectSchema, pageSchema, QueryFields, timestamp, uuid } from '../http/contract.js';
 import { categories, queues, statuses, SupportService } from './support.service.js';
 import type { SupportCommand } from './support.service.js';
 
-const idempotencyHeader = { name: 'Idempotency-Key', required: true };
+const receipt = objectSchema({ ticketId: uuid, activityId: uuid });
+const ticketFields = {
+  id: uuid, clientId: uuid, category: { type: 'string', enum: [...categories] }, subject: { type: 'string' },
+  status: { type: 'string', enum: [...statuses] }, createdAt: timestamp, updatedAt: timestamp,
+  queue: { type: 'string', enum: [...queues] }, version: { type: 'integer', minimum: 1 },
+};
+const tickets = pageSchema('tickets', objectSchema(ticketFields, ['queue', 'version']));
+const ticketDetails = objectSchema({
+  ticket: objectSchema({ ...ticketFields, operation: objectSchema({
+    id: uuid, recordedAt: timestamp, kind: { type: 'string',
+      enum: ['fiat_deposit', 'fiat_withdrawal', 'crypto_deposit', 'crypto_withdrawal', 'conversion'] },
+  }) }, ['queue', 'version', 'operation']),
+  activity: { type: 'array', maxItems: 50, items: objectSchema({
+    id: uuid, audience: { type: 'string', enum: ['customer', 'staff'] }, body: { type: 'string' },
+    kind: { type: 'string', enum: ['created', 'reply', 'status', 'escalated', 'operation_linked', 'note'] },
+    createdAt: timestamp, actorId: uuid, detail: { type: 'object', nullable: true },
+    noteQueue: { type: 'string', nullable: true, enum: [...queues, null] },
+  }, ['actorId', 'detail', 'noteQueue']) },
+  nextCursor: cursor,
+});
+const orderQuery = { name: 'order', enum: ['oldest', 'newest'], required: false,
+  description: 'По дате создания. По умолчанию сначала старые. Для продолжения сохраните порядок и фильтры.' };
 const optionalCursor = new ParseUUIDPipe({ optional: true });
 
 function choice<T extends string>(value: unknown, options: readonly T[], name: string): T {
@@ -45,35 +70,48 @@ export class SupportController {
   constructor(@Inject(SupportService) private readonly support: SupportService) {}
 
   @Get()
+  @AuditRead('support.list')
+  @ApiOperation({ summary: 'Обращения клиента по дате создания. Фильтр queue доступен сотрудникам' })
+  @ApiOkResponse({ schema: tickets })
   @Header('Cache-Control', 'no-store')
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })
-  @ApiQuery({ name: 'after', type: String, required: false })
+  @ApiQuery(afterQuery)
+  @ApiPeriod()
+  @ApiQuery(orderQuery)
+  @QueryFields('after', 'status', 'queue', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
+    @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
     @Query('status') status?: string, @Query('queue') queue?: string, @Query('after', optionalCursor) after?: string,
   ) {
     return this.support.list(
-      req.session, clientId.toLowerCase(),
+      commandActor(req), clientId.toLowerCase(), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'),
       queue === undefined ? undefined : choice(queue, queues, 'queue'), after,
     );
   }
 
   @Get(':ticketId')
+  @AuditRead('support.read')
+  @ApiOperation({ summary: 'Обращение и история от старых сообщений к новым', description: 'Клиенту видны только публичные сообщения. Сотруднику для ссылки на операцию нужно право operation.reference.read.' })
+  @ApiOkResponse({ schema: ticketDetails })
   @Header('Cache-Control', 'no-store')
-  @ApiQuery({ name: 'after', type: String, required: false })
+  @ApiQuery(afterQuery)
+  @QueryFields('after')
   view(
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
     @Param('ticketId', ParseUUIDPipe) ticketId: string, @Query('after', optionalCursor) after?: string,
   ) {
-    return this.support.view(req.session, clientId.toLowerCase(), ticketId.toLowerCase(), after);
+    return this.support.view(commandActor(req), clientId.toLowerCase(), ticketId.toLowerCase(), after);
   }
 
   @Post()
-  @ApiHeader(idempotencyHeader)
+  @ApiOperation({ summary: 'Создать обращение для своего клиента или от имени поддержки' })
+  @ApiCreatedResponse({ schema: receipt })
+  @ApiHeader(keyHeader)
   @ApiBody({ schema: {
-    type: 'object', required: ['category', 'subject', 'message'], properties: {
+    type: 'object', additionalProperties: false, required: ['category', 'subject', 'message'], properties: {
       category: { type: 'string', enum: [...categories] },
       subject: { type: 'string', maxLength: 160 }, message: { type: 'string', maxLength: 4000 },
       operationId: { type: 'string', format: 'uuid' },
@@ -83,7 +121,7 @@ export class SupportController {
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
     @Headers('idempotency-key') key: unknown, @Body() input: unknown,
   ) {
-    const body = bodyRecord(input);
+    const body = bodyRecord(input, ['category', 'subject', 'message', 'operationId']);
     return this.mutate(req, clientId, key, {
       kind: 'created',
       category: choice(body.category, categories, 'category'),
@@ -94,16 +132,18 @@ export class SupportController {
   }
 
   @Post(':ticketId/:action')
-  @ApiHeader(idempotencyHeader)
+  @ApiOperation({ summary: 'Добавить сообщение или изменить обращение', description: 'reply и note принимают message, link-operation — operationId. Только сотрудникам доступны note, status и escalate. Для status или escalate укажите version, reason и status либо queue соответственно.' })
+  @ApiCreatedResponse({ schema: receipt })
+  @ApiHeader(keyHeader)
   @ApiParam({ name: 'action', enum: ['reply', 'note', 'status', 'escalate', 'link-operation'] })
   @ApiBody({ schema: { oneOf: [
-    { type: 'object', required: ['message'], properties: { message: { type: 'string', maxLength: 4000 } } },
-    { type: 'object', required: ['operationId'], properties: { operationId: { type: 'string', format: 'uuid' } } },
-    { type: 'object', required: ['status', 'version', 'reason'], properties: {
+    { type: 'object', additionalProperties: false, required: ['message'], properties: { message: { type: 'string', maxLength: 4000 } } },
+    { type: 'object', additionalProperties: false, required: ['operationId'], properties: { operationId: { type: 'string', format: 'uuid' } } },
+    { type: 'object', additionalProperties: false, required: ['status', 'version', 'reason'], properties: {
       status: { type: 'string', enum: [...statuses] }, version: { type: 'integer', minimum: 1 },
       reason: { type: 'string', maxLength: 500 },
     } },
-    { type: 'object', required: ['queue', 'version', 'reason'], properties: {
+    { type: 'object', additionalProperties: false, required: ['queue', 'version', 'reason'], properties: {
       queue: { type: 'string', enum: [...queues] }, version: { type: 'integer', minimum: 1 },
       reason: { type: 'string', maxLength: 500 },
     } },
@@ -113,7 +153,10 @@ export class SupportController {
     @Param('ticketId', ParseUUIDPipe) ticketId: string, @Param('action') action: string,
     @Headers('idempotency-key') key: unknown, @Body() input: unknown,
   ) {
-    const body = bodyRecord(input);
+    const fields = action === 'status' ? ['status', 'version', 'reason']
+      : action === 'escalate' ? ['queue', 'version', 'reason']
+      : action === 'link-operation' ? ['operationId'] : ['message'];
+    const body = bodyRecord(input, fields);
     const id = ticketId.toLowerCase();
     switch (action) {
       case 'reply':
@@ -139,10 +182,7 @@ export class SupportController {
   }
 
   private mutate(req: SessionRequest, clientId: string, key: unknown, body: SupportCommand) {
-    if (typeof key !== 'string' || !/^[A-Za-z0-9_.:-]{16,128}$/.test(key)) {
-      throw new BadRequestException('Invalid Idempotency-Key');
-    }
-    return this.support.mutate(req.session, clientId.toLowerCase(), key, body);
+    return this.support.mutate(commandActor(req), clientId.toLowerCase(), commandKey(key), body);
   }
 }
 
@@ -155,16 +195,23 @@ export class SupportQueueController {
   constructor(@Inject(SupportService) private readonly support: SupportService) {}
 
   @Get(':queue/tickets')
+  @AuditRead('support.queue')
+  @ApiOperation({ summary: 'Общая очередь доступных сотруднику обращений по дате создания' })
+  @ApiOkResponse({ schema: tickets })
   @Header('Cache-Control', 'no-store')
   @ApiParam({ name: 'queue', enum: queues })
   @ApiQuery({ name: 'status', enum: statuses, required: false })
-  @ApiQuery({ name: 'after', type: String, required: false })
+  @ApiQuery(afterQuery)
+  @ApiPeriod()
+  @ApiQuery(orderQuery)
+  @QueryFields('after', 'status', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('queue') queue: string,
+    @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
     @Query('status') status?: string, @Query('after', optionalCursor) after?: string,
   ) {
     return this.support.listQueue(
-      req.session, choice(queue, queues, 'queue'),
+      req.session, choice(queue, queues, 'queue'), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'), after,
     );
   }

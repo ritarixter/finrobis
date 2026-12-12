@@ -10,6 +10,7 @@ export interface AppConfig {
   redisUrl: string;
   authTotpKey?: Buffer;
   trustedProxyIps: string[];
+  apiLimits: { ip: number; read: number; write: number; privileged: number };
 }
 
 function connectionUrl(
@@ -23,6 +24,12 @@ function connectionUrl(
     throw new Error(`${key} must have a valid host and protocol: ${allowedProtocols.join(', ')}`);
   }
   return url.href;
+}
+
+function perMinute(value: string | undefined, fallback: number) {
+  if (value === undefined) return fallback;
+  if (!/^[1-9]\d{0,5}$/.test(value)) throw new Error('Request limit must be an integer between 1 and 999999');
+  return Number(value);
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
@@ -60,5 +67,11 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     redisUrl: connectionUrl(env, 'REDIS_URL', ['redis:', 'rediss:']),
     authTotpKey: rawTotpKey ? Buffer.from(rawTotpKey, 'base64url') : undefined,
     trustedProxyIps,
+    apiLimits: {
+      ip: perMinute(env.API_IP_PER_MINUTE, 300),
+      read: perMinute(env.API_READ_PER_MINUTE, 120),
+      write: perMinute(env.API_WRITE_PER_MINUTE, 40),
+      privileged: perMinute(env.API_PRIVILEGED_PER_MINUTE, 20),
+    },
   };
 }

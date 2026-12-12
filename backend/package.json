@@ -12,6 +12,7 @@
     "start:dev": "npm run build && npm start",
     "test": "npm run build && node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
     "db:migrate": "node --env-file-if-exists=.env ./node_modules/node-pg-migrate/bin/node-pg-migrate.js up",
+    "test:all": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testTimeout=20000 --testMatch **/test/*.integration.js **/test/*.test.js",
     "test:identity:integration": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testMatch **/*.integration.js --runTestsByPath test/client-identity.integration.js",
     "auth:provision:dev": "node --env-file-if-exists=.env dist/auth/provision-dev.js",
     "test:auth:integration": "npm run build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand --testMatch **/*.integration.js --runTestsByPath test/auth.integration.js",

@@ -33,11 +33,15 @@ afterAll(async () => {
   try {
     if (postgres && clients.length) {
       const ids = users.map(({ id }) => id);
+      await postgres.query('DELETE FROM api.command_receipts WHERE actor_id = ANY($1::uuid[])', [ids]);
+      await postgres.query('DELETE FROM operations.internal_notes WHERE client_id = ANY($1::uuid[])', [clients]);
+      await postgres.query('DELETE FROM retention.holds WHERE client_id = ANY($1::uuid[])', [clients]);
       await postgres.query('DELETE FROM support.activity WHERE client_id = ANY($1::uuid[])', [clients]);
       await postgres.query('DELETE FROM support.tickets WHERE client_id = ANY($1::uuid[])', [clients]);
       await postgres.query('DELETE FROM operations.customer_operations WHERE client_id = ANY($1::uuid[])', [clients]);
       await postgres.query('DELETE FROM auth.staff_profile_grants WHERE user_id = ANY($1::uuid[])', [ids]);
       await postgres.query('DELETE FROM auth.sessions WHERE user_id = ANY($1::uuid[])', [ids]);
+      await postgres.query('DELETE FROM notifications.inbox WHERE user_id = ANY($1::uuid[])', [ids]);
       await postgres.query('DELETE FROM auth.security_events WHERE user_id = ANY($1::uuid[])', [ids]);
       await postgres.query('DELETE FROM auth.credentials WHERE user_id = ANY($1::uuid[])', [ids]);
       await postgres.query('DELETE FROM client_identity.memberships WHERE client_id = ANY($1::uuid[])', [clients]);
@@ -80,7 +84,7 @@ async function login(audience, clientId, profileCode) {
   const { body: { token } } = await request(app.getHttpServer()).post(`/api/v1/auth/${audience}/login`)
     .send({ email, password, otp: totp.generate() }).expect(200);
   return {
-    membership,
+    id, membership,
     get: (url) => request(app.getHttpServer()).get(url).auth(token, { type: 'bearer' }),
     post: (url, body, key = randomUUID()) =>
       request(app.getHttpServer()).post(url).auth(token, { type: 'bearer' }).set('Idempotency-Key', key).send(body),
@@ -219,3 +223,156 @@ it('links only a registered operation in the same client and keeps its reference
     expect(body.ticket.operation).toMatchObject({ id: owned.id });
   });
 }, 15_000);
+
+it('keeps a single operation note private, versioned and separate from the ticket and operation', async () => {
+  const id = await client();
+  const other = await client();
+  const customer = await login('customer', id);
+  const support = await login('staff', id, 'customer_support.standard');
+  const ops = await login('staff', id, 'operations.standard');
+  const op = { id: randomUUID(), clientId: id, kind: 'conversion' };
+  const operations = app.get(OperationsService);
+  const original = await operations.register(op);
+  const note = '/api/v1/backoffice/clients/' + id + '/operations/' + op.id + '/note';
+  const ticket = await customer.post(path('customer', id), {
+    category: 'trading', subject: 'Conversion', message: 'Public message', operationId: op.id,
+  }).expect(201);
+  const thread = path('customer', id) + '/' + ticket.body.ticketId;
+  const before = await customer.get(thread).expect(200);
+  const data = { content: 'Private first note', version: 0 };
+  const key = randomUUID();
+  await customer.get(note).expect(401);
+  await support.get(note).expect(403);
+  await support.post(note, data).expect(403);
+  await ops.get(note.replace(id, other)).expect(403);
+  await ops.get(note.replace(op.id, randomUUID())).expect(404);
+  await ops.get(note).expect(200, { operationId: op.id, note: null });
+  await ops.post(note, { ...data, balance: '1000' }).expect(400);
+  await ops.post(note, { ...data, content: ' ' }).expect(400);
+  await ops.post(note, { ...data, version: 1 }).expect(409);
+  const receipt = { operationId: op.id, version: 1 };
+  await Promise.all([ops.post(note, data, key).expect(200, receipt), ops.post(note, data, key).expect(200, receipt)]);
+  await ops.post(note, data).expect(409);
+  await ops.post(note, { content: 'Changed', version: 1 }, key).expect(409);
+  const edits = await Promise.all(['A', 'B'].map(content => ops.post(note, { content, version: 1 })));
+  expect(edits.map(x => x.status).sort()).toEqual([200,409]);
+  await ops.post(note, data, key).expect(200, receipt);
+  const after = await ops.get(note).expect(200);
+  expect(after.body.note).toMatchObject({
+    content: edits[0].status === 200 ? 'A' : 'B', version: 2, updatedBy: ops.id, updatedAt: expect.any(String),
+  });
+  expect((await customer.get(thread).expect(200)).body).toEqual(before.body);
+  expect(await operations.findForClient(id, op.id)).toEqual(original);
+  const entries = await postgres.query('SELECT * FROM api.command_receipts WHERE record_id=$1', [op.id]);
+  expect(entries.rows).toHaveLength(2);
+  expect(JSON.stringify(entries.rows)).not.toContain(data.content);
+  await postgres.query(`UPDATE auth.staff_profile_grants SET revoked_at=now(), revoked_by=$2,
+    revoke_reason='end', revoke_reference='fixture' WHERE user_id=$1`, [ops.id, support.id]);
+  await ops.post(note, data, key).expect(403);
+  await ops.get(note).expect(403);
+}, 15000);
+
+it('gives an auditor only scoped, immutable references and records denied attempts outside client history', async () => {
+  const id = await client();
+  const other = await client();
+  const customer = await login('customer', id);
+  const support = await login('staff', id, 'customer_support.standard');
+  const auditor = await login('staff', id, 'audit_read_only.standard');
+  const audit = '/api/v1/backoffice/clients/' + id + '/audit';
+  const input = { category: 'account', subject: 'Private subject', message: 'Private customer message' };
+  const key = randomUUID();
+  const created = await customer.post(path('customer', id), input, key).expect(201);
+  await customer.post(path('customer', id), input, key).expect(201);
+  const requestId = created.headers['x-request-id'];
+  const ticketId = created.body.ticketId;
+  const thread = path('staff', id) + '/' + ticketId;
+  const read = await support.get(thread).expect(200);
+  await support.post(thread + '/note', { message: 'Internal note' }).expect(201);
+  await customer.get(audit).expect(401);
+  const denial = await support.get(audit).expect(403);
+  await auditor.get(audit.replace(id, other)).expect(403);
+  await auditor.get(thread).expect(403);
+  await auditor.get(audit).query({ from: '2026-02-29T00:00:00Z' }).expect(400);
+  await auditor.get(audit).query({ from: '2026-01-02T00:00:00Z', to: '2026-01-01T00:00:00Z' }).expect(400);
+  const history = await auditor.get(audit).query({ recordId: ticketId }).expect(200);
+  expect(history.body.events.map(e => e.action)).toEqual(['support.note','support.read','support.created']);
+  expect(history.body.events[1]).toMatchObject({ requestId: read.headers['x-request-id'], actorId: support.id });
+  for (const value of [key, input.subject, input.message, 'Internal note']) expect(history.text).not.toContain(value);
+  const exact = await auditor.get(audit).query({ requestId }).expect(200);
+  expect(exact.body.events).toEqual([history.body.events[2]]);
+  const after = await auditor.get(audit).query({ after: history.body.events[1].id }).expect(200);
+  expect(after.body.events).toEqual(exact.body.events);
+  const denied = await postgres.query('SELECT result, client_id FROM api.audit_events WHERE request_id=$1',
+    [denial.headers['x-request-id']]);
+  expect(denied.rows).toEqual([{ result: 'denied', client_id: null }]);
+  expect((await auditor.get(audit).query({ requestId: denial.headers['x-request-id'] }).expect(200)).body.events).toEqual([]);
+  const trace = await auditor.get(audit).query({ requestId: history.headers['x-request-id'] }).expect(200);
+  expect(trace.body.events[0].action).toBe('audit.read');
+  await expect(postgres.query('UPDATE api.audit_events SET action=$1 WHERE request_id=$2', ['changed',requestId]))
+    .rejects.toThrow('append-only');
+  await expect(postgres.query('DELETE FROM api.audit_events WHERE request_id=$1', [requestId])).rejects.toThrow('append-only');
+}, 15000);
+
+it('uses UTC date boundaries and stable cursors in both support list directions', async () => {
+  const id = await client();
+  const customer = await login('customer', id);
+  const support = await login('staff', id, 'customer_support.standard');
+  const { rows } = await postgres.query(
+    `INSERT INTO support.tickets(client_id, category, subject, created_at)
+     SELECT $1, 'account', 'Ticket ' || i, '2026-01-01T00:00:00Z'::timestamptz + (i/2) * interval '1 day'
+     FROM generate_series(0,51) i RETURNING id, created_at`, [id],
+  );
+  rows.sort((a,b) => a.created_at - b.created_at || a.id.localeCompare(b.id));
+  for (const [actor, url] of [[customer, path('customer',id)], [support, '/api/v1/support/staff/queues/support/tickets']]) {
+    await actor.get(url).query({ order: 'unknown' }).expect(400);
+    await actor.get(url).query({ from: '2026-01-01' }).expect(400);
+    const day = await actor.get(url).query({ from: '2026-01-01T00:00:00Z', to: '2026-01-02T00:00:00Z' }).expect(200);
+    expect(day.body.tickets.map(t => t.id)).toEqual(rows.slice(0,2).map(r => r.id));
+    for (const order of ['oldest','newest']) {
+      const first = await actor.get(url).query({ order }).expect(200);
+      expect(first.body.tickets).toHaveLength(50);
+      const second = await actor.get(url).query({ order, after: first.body.nextCursor }).expect(200);
+      expect(second.body.nextCursor).toBe(null);
+      const ids = [...first.body.tickets,...second.body.tickets].map(t => t.id);
+      expect(ids).toEqual((order === 'oldest' ? rows : rows.toReversed()).map(t => t.id));
+    }
+  }
+}, 15000);
+
+it('protects scoped records until the last applicable hold is released without deleting data', async () => {
+  const id = await client();
+  const other = await client();
+  const compliance = await login('staff', id, 'compliance.standard');
+  const support = await login('staff', id, 'customer_support.standard');
+  const url = '/api/v1/backoffice/clients/' + id + '/retention-holds';
+  const input = { scope: 'support', reason: 'Investigation', reference: 'case-123' };
+  await support.get(url).expect(403);
+  await support.post(url, input).expect(403);
+  await compliance.post(url.replace(id, other), input).expect(403);
+  await compliance.post(url, { ...input, scope: 'ticket' }).expect(400);
+  await compliance.post(url, { ...input, scope: 'ticket', ticketId: randomUUID() }).expect(404);
+  const { rows: [ticket] } = await postgres.query(
+    "INSERT INTO support.tickets(client_id, subject, category, queue) VALUES ($1, 'Synthetic record', 'account','compliance') RETURNING id", [id],
+  );
+  const key = randomUUID();
+  const a = await compliance.post(url, input, key).expect(200);
+  await compliance.post(url, input, key).expect(200, a.body);
+  await compliance.post(url, { ...input, scope: 'operations' }, key).expect(409);
+  const b = await compliance.post(url, { ...input, scope: 'ticket', ticketId: ticket.id }).expect(200);
+  const remove = () => postgres.query('DELETE FROM support.tickets WHERE id=$1 AND client_id=$2', [ticket.id,id]);
+  await expect(remove()).rejects.toThrow('Record under retention hold');
+  const end = { reason: 'Review closed', reference: 'closure-123' };
+  const release = (hold, token) => compliance.post(url + '/' + hold + '/release', end, token);
+  const repeat = randomUUID();
+  const released = await release(a.body.holdId, repeat).expect(200);
+  await release(a.body.holdId, repeat).expect(200, released.body);
+  await expect(remove()).rejects.toThrow('Record under retention hold');
+  const active = await compliance.get(url).query({ state: 'active' }).expect(200);
+  expect(active.body.holds.map(h=>h.id)).toEqual([b.body.holdId]);
+  await release(b.body.holdId, randomUUID()).expect(200);
+  const decisions = await compliance.get(url).query({ state: 'released' }).expect(200);
+  expect(decisions.body.holds).toHaveLength(2);
+  expect(decisions.body.holds[0]).toMatchObject({ reason: input.reason, releaseReason: end.reason, releasedBy: compliance.id });
+  expect((await postgres.query('SELECT 1 FROM support.tickets WHERE id=$1', [ticket.id])).rowCount).toBe(1);
+  expect((await remove()).rowCount).toBe(1);
+}, 15000);

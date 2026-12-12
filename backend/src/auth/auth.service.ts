@@ -1,5 +1,6 @@
+import { enforceLimit } from '../http/limits.js';
 import { randomBytes } from 'node:crypto';
-import { BadRequestException, Inject, Injectable, HttpException, HttpStatus, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import type { Pool } from 'pg';
 import { APP_CONFIG } from '../config.js';
@@ -21,12 +22,6 @@ interface Credentials {
   passwordHash: string;
   totpSecret: string;
 }
-
-const countAttempt = `
-  local attempts = redis.call('INCR', KEYS[1])
-  if attempts == 1 then redis.call('EXPIRE', KEYS[1], 300) end
-  return attempts
-`;
 
 @Injectable()
 export class AuthService {
@@ -75,7 +70,7 @@ export class AuthService {
   }
 
   async login(
-    audience: Audience, email: string, password: string, otp: string, ip: string,
+    audience: Audience, email: string, password: string, otp: string, ip: string, requestId?: string,
   ): Promise<Session & { token: string }> {
     const key = this.key;
     await this.limit(`ip:${digestToken(ip)}`, 50);
@@ -104,34 +99,32 @@ export class AuthService {
            ), issued AS (
              INSERT INTO auth.sessions (token_hash, user_id, audience, credential_version, expires_at)
              SELECT $5, user_id, audience, version, statement_timestamp() + interval '8 hours' FROM consumed
-             RETURNING user_id, audience, expires_at
+             RETURNING id, user_id, audience, expires_at
            ), recorded AS (
-             INSERT INTO auth.security_events (user_id, audience, event)
-             SELECT user_id, audience, 'login_succeeded' FROM issued
+             INSERT INTO auth.security_events (user_id, audience, event, request_id, session_id)
+             SELECT user_id, audience, 'login_succeeded', $6, id FROM issued
            )
            SELECT user_id AS "userId", audience, expires_at AS "expiresAt" FROM issued`,
-          [credentials.userId, audience, credentials.version, step, digestToken(token)],
+          [credentials.userId, audience, credentials.version, step, digestToken(token), requestId],
         );
         if (session) return { ...session, token };
       }
     }
 
     await this.postgres.query(
-      "INSERT INTO auth.security_events (user_id, audience, event) VALUES ($1, $2, 'login_failed')",
-      [credentials?.userId, audience],
+      "INSERT INTO auth.security_events (user_id, audience, event, request_id) VALUES ($1, $2, 'login_failed', $3)",
+      [credentials?.userId, audience, requestId],
     );
     throw new UnauthorizedException('Invalid credentials');
   }
 
-  private async limit(scope: string, maximum: number): Promise<void> {
-    let attempts: unknown;
-    try {
-      attempts = await this.redis.eval(countAttempt, 1, `auth:login:${scope}`);
-    } catch {
-      throw new ServiceUnavailableException('Authentication is unavailable');
-    }
-    if (typeof attempts !== 'number') throw new ServiceUnavailableException('Authentication is unavailable');
-    if (attempts > maximum) throw new HttpException('Too many authentication attempts', HttpStatus.TOO_MANY_REQUESTS);
+  private limit(scope: string, maximum: number) {
+    return enforceLimit(this.redis, 'auth:login:' + scope, maximum, 300);
+  }
+
+  limitSession(session: Session, category: 'read' | 'write' | 'privileged') {
+    const key = ['api', category, session.audience, session.userId].join(':');
+    return enforceLimit(this.redis, key, this.config.apiLimits[category], 60);
   }
 
   async authenticate(token: string, audience: Audience): Promise<Session> {
@@ -150,16 +143,16 @@ export class AuthService {
     return session;
   }
 
-  async logout(token: string, audience: Audience): Promise<void> {
+  async logout(token: string, audience: Audience, requestId?: string): Promise<void> {
     await this.postgres.query(
       `WITH revoked AS (
          UPDATE auth.sessions SET revoked_at = statement_timestamp()
          WHERE token_hash = $1 AND audience = $2 AND revoked_at IS NULL
-         RETURNING user_id, audience
+         RETURNING id, user_id, audience
        )
-       INSERT INTO auth.security_events (user_id, audience, event)
-       SELECT user_id, audience, 'logout' FROM revoked`,
-      [digestToken(token), audience],
+       INSERT INTO auth.security_events (user_id, audience, event, request_id, session_id)
+       SELECT user_id, audience, 'logout', $3, id FROM revoked`,
+      [digestToken(token), audience, requestId],
     );
   }
 
