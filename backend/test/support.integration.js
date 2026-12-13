@@ -107,6 +107,14 @@ it('deduplicates concurrent creation and retries, then denies access when member
     customer.post(path('customer', id.toUpperCase()), input, key).expect(201),
   ]);
   expect(first.body).toEqual(second.body);
+  const lookupPath = path('customer', id).replace('/tickets','/receipt');
+  const found = await customer.get(lookupPath).set('Idempotency-Key',key).expect(200);
+  expect(found.body).toMatchObject({ ...first.body,result: 'recorded' });
+  expect(found.text).not.toContain(input.message);
+  await customer.get(lookupPath).query({ requestId: found.body.requestId }).expect(200,found.body);
+  const { rows: [stored] } = await postgres.query('SELECT request_key,request_key_hash FROM support.activity WHERE id=$1',[first.body.activityId]);
+  expect(stored.request_key).toBeNull();
+  expect(stored.request_key_hash).toBe(digestToken(key));
   await customer.post(path('customer', id), { ...input, message: 'Changed request' }, key).expect(409);
 
   const url = `${path('customer', id)}/${first.body.ticketId}`;
@@ -116,6 +124,7 @@ it('deduplicates concurrent creation and retries, then denies access when member
   await identity.endMembership(id, customer.membership.id);
   await customer.get(url).expect(403);
   await customer.post(path('customer', id), input, key).expect(403);
+  await customer.get(lookupPath).set('Idempotency-Key',key).expect(403);
 }, 15_000);
 
 it('scopes the shared queue and keeps internal notes out of the customer and other staff views', async () => {

@@ -40,13 +40,13 @@ export class AccessAudit implements NestInterceptor {
   private async record(req: AuthRequest, action: string, result: 'success' | 'denied' | 'conflict') {
     const actor = req.session!;
     const requestId = req.res!.locals.requestId as string;
-    const { operationId, ticketId, clientId, userId } = req.params;
+    const { operationId, ticketId, clientId, userId, documentRequestId } = req.params;
     try {
       await this.db.query(
         `INSERT INTO api.audit_events(request_id, actor_id, audience, client_id, action, record_id, result)
          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
         [requestId, actor.userId, actor.audience, result === 'success' ? clientId : null,
-          action, result === 'success' ? operationId ?? ticketId ?? userId ?? clientId : null, result],
+          action, result === 'success' ? operationId ?? ticketId ?? userId ?? documentRequestId ?? clientId : null, result],
       );
     } catch {
       this.logger.error({ event: 'audit_write_failed', requestId, action, result });
