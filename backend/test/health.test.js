@@ -126,7 +126,11 @@ describe('Health endpoints', () => {
         const success = Object.entries(operation.responses).find(([code]) => code.startsWith('2'));
         expect(success).toBeDefined();
         expect(success[1].headers).toHaveProperty('X-Request-Id');
-        if (success[0] !== '204') expect(success[1].content['application/json'].schema).toBeDefined();
+        if (success[0] !== '204') {
+          const format = path.endsWith('/download') ? 'application/octet-stream' : 'application/json';
+          expect(success[1].content[format].schema).toBeDefined();
+          if (format === 'application/octet-stream') expect(success[1].content[format].schema.format).toBe('binary');
+        }
         expect(operation.responses['400'].content['application/json'].schema.$ref).toBe('#/components/schemas/ApiError');
         if (!path.endsWith('/login') && !path.includes('/health/')) expect(operation.security).toEqual([{ bearer: [] }]);
         for (const [, name] of path.matchAll(/\{(\w+)\}/g)) {

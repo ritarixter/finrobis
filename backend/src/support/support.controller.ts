@@ -1,3 +1,4 @@
+import { ApiReceiptLookup, receiptReference } from '../auth/receipts.js';
 import { ApiPeriod, period } from '../http/period.js';
 import { AuditRead } from '../http/audit.js';
 import { commandActor, commandKey, keyHeader } from '../commands.js';
@@ -183,6 +184,28 @@ export class SupportController {
 
   private mutate(req: SessionRequest, clientId: string, key: unknown, body: SupportCommand) {
     return this.support.mutate(commandActor(req), clientId.toLowerCase(), commandKey(key), body);
+  }
+}
+
+@ApiTags('Command receipts')
+@ApiBearerAuth()
+@ApiParam({ name: 'audience',enum: ['customer','staff'] })
+@UseGuards(SessionGuard)
+@Controller('support/:audience/clients/:clientId')
+export class SupportReceiptController {
+  constructor(@Inject(SupportService) private readonly support: SupportService) {}
+
+  @Get('receipt')
+  @AuditRead('support.receipt.read')
+  @ApiReceiptLookup()
+  @ApiOperation({ summary: 'Найти квитанцию своего действия в поддержке',description: 'Проверяются текущий доступ к клиенту, очереди и обращению. Текста обращения в ответе нет.' })
+  @ApiOkResponse({ schema: objectSchema({
+    result: { type: 'string',enum: ['recorded'] },requestId: { ...uuid,nullable: true },
+    ticketId: uuid,activityId: uuid,recordedAt: timestamp,
+  }) })
+  read(@Req() req: SessionRequest, @Param('clientId',ParseUUIDPipe) id: string,
+    @Headers('idempotency-key') key: unknown,@Query('requestId',optionalCursor) requestId?: string) {
+    return this.support.receipt(commandActor(req),id.toLowerCase(),receiptReference(key,requestId));
   }
 }
 

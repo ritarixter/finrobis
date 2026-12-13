@@ -9,13 +9,21 @@ import type { Actor } from '../commands.js';
 import { afterQuery, objectSchema, pageSchema, QueryFields, timestamp, uuid } from '../http/contract.js';
 import { InfrastructureModule, POSTGRES_POOL } from '../infrastructure.js';
 
-const fields = `id, template, template_version AS "templateVersion", security_event_id AS "reference",
-  'completed' AS meaning, 'security-events' AS target, created_at AS "createdAt", read_at AS "readAt"`;
+const visible = `
+  SELECT i.id,i.template,i.template_version AS "templateVersion",
+    COALESCE(i.security_event_id,i.document_request_id) AS reference,
+    CASE WHEN i.document_request_id IS NULL THEN 'completed' ELSE 'action_required' END AS meaning,
+    CASE WHEN i.document_request_id IS NULL THEN 'security-events' ELSE 'document-requests' END AS target,
+    r.client_id AS "clientId",i.created_at AS "createdAt",i.read_at AS "readAt"
+  FROM notifications.inbox i
+  LEFT JOIN documents.requests r ON r.id=i.document_request_id
+  LEFT JOIN client_identity.memberships m ON m.id=r.membership_id AND m.user_id=i.user_id AND m.ended_at IS NULL
+  WHERE i.user_id=$1 AND (i.document_request_id IS NULL OR m.id IS NOT NULL)`;
 const notification = objectSchema({
-  id: uuid, template: { type: 'string', enum: ['credentials_set','credentials_disabled','session_revoked'] },
-  templateVersion: { type: 'integer', minimum: 1 }, reference: { ...uuid, description: 'Номер события безопасности' },
-  meaning: { type: 'string', enum: ['completed'] }, target: { type: 'string', enum: ['security-events'] },
-  createdAt: timestamp, readAt: { ...timestamp, nullable: true },
+  id: uuid, template: { type: 'string', enum: ['credentials_set','credentials_disabled','session_revoked','document_requested'] },
+  templateVersion: { type: 'integer', minimum: 1 }, reference: { ...uuid, description: 'Номер события безопасности или запроса документа' },
+  meaning: { type: 'string', enum: ['completed','action_required'] }, target: { type: 'string', enum: ['security-events','document-requests'] },
+  clientId: { ...uuid,nullable: true }, createdAt: timestamp, readAt: { ...timestamp, nullable: true },
 });
 
 @Injectable()
@@ -26,12 +34,13 @@ export class InboxService {
     if (actor.audience !== 'customer') throw new ForbiddenException();
     if (state !== undefined && state !== 'unread' && state !== 'read') throw new BadRequestException();
     const { rows } = await this.db.query(
-      `SELECT ${fields} FROM notifications.inbox WHERE user_id = $1
-         AND ($2::text IS NULL OR (read_at IS NULL) = ($2='unread'))
-         AND ($3::uuid IS NULL OR (created_at,id) < (
-           SELECT created_at,id FROM notifications.inbox WHERE user_id=$1 AND id=$3
+      `WITH scoped AS NOT MATERIALIZED (${visible})
+       SELECT * FROM scoped
+       WHERE ($2::text IS NULL OR ("readAt" IS NULL) = ($2='unread'))
+         AND ($3::uuid IS NULL OR ("createdAt",id) < (
+           SELECT "createdAt",id FROM scoped WHERE id=$3
          ))
-       ORDER BY created_at DESC,id DESC LIMIT 51`, [actor.userId, state, after],
+       ORDER BY "createdAt" DESC,id DESC LIMIT 51`, [actor.userId, state, after],
     );
     return { notifications: rows.slice(0,50), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
@@ -41,16 +50,25 @@ export class InboxService {
     return transaction(this.db, async db => {
       await lockSession(db, actor);
       const { rows: [notice] } = await db.query(
-        `UPDATE notifications.inbox SET read_at=clock_timestamp(), read_request_id=$3
-         WHERE user_id=$1 AND id=$2 AND read_at IS NULL RETURNING ${fields}`,
-        [actor.userId, id, actor.requestId],
+        `${visible} AND i.id=$2 FOR UPDATE OF i`, [actor.userId,id],
       );
-      if (notice) return notice;
-      const { rows: [existing] } = await db.query(
-        `SELECT ${fields} FROM notifications.inbox WHERE user_id=$1 AND id=$2`, [actor.userId,id],
-      );
-      if (!existing) throw new NotFoundException();
-      return existing;
+      if (!notice) throw new NotFoundException();
+      if (notice.clientId) {
+        const link = await db.query(
+          `SELECT 1 FROM client_identity.memberships m JOIN documents.requests r ON r.membership_id=m.id
+           WHERE r.id=$1 AND m.user_id=$2 AND m.ended_at IS NULL FOR SHARE OF m`,
+          [notice.reference,actor.userId],
+        );
+        if (!link.rowCount) throw new NotFoundException();
+      }
+      if (notice.readAt === null) {
+        const { rows: [change] } = await db.query(
+          'UPDATE notifications.inbox SET read_at=clock_timestamp(),read_request_id=$2 WHERE id=$1 RETURNING read_at',
+          [id,actor.requestId],
+        );
+        notice.readAt = change.read_at;
+      }
+      return notice;
     });
   }
 }
@@ -67,8 +85,8 @@ export class InboxController {
   @QueryFields('state','after')
   @ApiQuery(afterQuery)
   @ApiQuery({ name: 'state', enum: ['read','unread'], required: false })
-  @ApiOperation({ summary: 'Мои уведомления безопасности от новых к старым',
-    description: 'Только события личной учётной записи. template определяет вид изменения, reference указывает на запись в моей истории безопасности. Получение списка не отмечает его как прочитанный.' })
+  @ApiOperation({ summary: 'Мои уведомления от новых к старым',
+    description: 'Для document_requested откройте список документов клиента по clientId. Поле reference указывает на номер запроса. Для остальных событий откройте историю безопасности. Получение списка не отмечает его как прочитанный.' })
   @ApiOkResponse({ schema: pageSchema('notifications', notification) })
   list(@Req() req: SessionRequest, @Query('state') state?: string,
     @Query('after', new ParseUUIDPipe({ optional: true })) after?: string) {

@@ -12,9 +12,9 @@ const errors: Record<number, [string, string]> = {
   403: ['FORBIDDEN', 'Access denied.'],
   404: ['NOT_FOUND', 'Resource not found.'],
   409: ['CONFLICT', 'The request conflicts with the current state or a previous request.'],
-  413: ['PAYLOAD_TOO_LARGE', 'Request body exceeds 32 KiB.'],
+  413: ['PAYLOAD_TOO_LARGE', 'Body exceeds the configured limit for this route.'],
   414: ['URI_TOO_LONG', 'Request target exceeds 2048 bytes.'],
-  415: ['UNSUPPORTED_MEDIA_TYPE', 'Send uncompressed JSON with Content-Type application/json.'],
+  415: ['UNSUPPORTED_MEDIA_TYPE', 'Unsupported content type, file format or encoding.'],
   429: ['RATE_LIMITED', 'Too many requests. Try again later.'],
   500: ['INTERNAL_ERROR', 'The service could not process the request.'],
   503: ['SERVICE_UNAVAILABLE', 'Service temporarily unavailable.'],
@@ -25,7 +25,9 @@ export function requestBounds(req: Request, _res: Response, next: NextFunction) 
   if (!req.path.startsWith('/api/v1/') || req.path === '/api/v1/') return next(new HttpException('', 404));
   if (req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0) {
     if (req.method === 'GET' || req.method === 'HEAD') return next(new BadRequestException());
-    if (!req.is('application/json')) return next(new HttpException('', 415));
+    const upload = req.method === 'POST' &&
+      /^\/api\/v1\/documents\/customer\/clients\/[0-9a-f-]{36}\/requests\/[0-9a-f-]{36}\/files\/?$/i.test(req.path);
+    if (!req.is(upload ? 'application/octet-stream' : 'application/json')) return next(new HttpException('',415));
   }
   next();
 }

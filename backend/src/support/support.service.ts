@@ -199,6 +199,24 @@ export class SupportService {
     });
   }
 
+  async receipt(session: Actor,clientId: string,ref: { keyHash: string | null; requestId: string | null }) {
+    return transaction(this.postgres, async db => {
+      await lockSession(db,session);
+      const scope = await this.scope(db,session,clientId,true);
+      const { rows: [row] } = await db.query(
+        `SELECT id AS "activityId",ticket_id AS "ticketId",request_id AS "requestId",created_at AS "recordedAt"
+         FROM support.activity WHERE client_id=$1 AND actor_id=$2 AND audience=$3
+           AND (request_key_hash=$4 OR request_id=$5)
+           AND (note_queue IS NULL OR note_queue=ANY($6::text[]))
+           AND (kind<>'operation_linked' OR $7)`,
+        [clientId,session.userId,session.audience,ref.keyHash,ref.requestId,scope.queues,scope.canViewOperation],
+      );
+      if (!row) throw new NotFoundException();
+      await this.ticket(db,clientId,row.ticketId,scope);
+      return { result: 'recorded',...row };
+    });
+  }
+
   async mutate(session: Actor, clientId: string, key: string, command: SupportCommand): Promise<Receipt> {
     return transaction(this.postgres, async (db) => {
       await lockSession(db, session);
@@ -212,23 +230,24 @@ export class SupportService {
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
         JSON.stringify([clientId, session.userId, session.audience, key]),
       ]);
+      const keyHash = digestToken(key);
       const fingerprint = digestToken(JSON.stringify(command));
       const { rows: [existing] } = await db.query<Receipt & { fingerprint: string }>(
         `SELECT id AS "activityId", ticket_id AS "ticketId", fingerprint FROM support.activity
-         WHERE client_id = $1 AND actor_id = $2 AND audience = $3 AND request_key = $4`,
-        [clientId, session.userId, session.audience, key],
+         WHERE client_id = $1 AND actor_id = $2 AND audience = $3 AND request_key_hash = $4`,
+        [clientId, session.userId, session.audience, keyHash],
       );
       if (existing) {
         if (existing.fingerprint !== fingerprint) throw new ConflictException('Idempotency key already used');
         return { ticketId: existing.ticketId, activityId: existing.activityId };
       }
 
-      return this.apply(db, session, clientId, key, fingerprint, command, ticket, scope);
+      return this.apply(db, session, clientId, keyHash, fingerprint, command, ticket, scope);
     });
   }
 
   private async apply(
-    db: PoolClient, session: Actor, clientId: string, key: string,
+    db: PoolClient, session: Actor, clientId: string, keyHash: string,
     fingerprint: string, command: SupportCommand, ticket: Ticket | null, scope: Scope,
   ): Promise<Receipt> {
     let ticketId: string;
@@ -288,9 +307,9 @@ export class SupportService {
     }
     const result = await db.query<{ id: string }>(
       `INSERT INTO support.activity
-         (ticket_id, client_id, actor_id, audience, kind, body, note_queue, detail, request_key, fingerprint, request_id)
+         (ticket_id, client_id, actor_id, audience, kind, body, note_queue, detail, request_key_hash, fingerprint, request_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-      [ticketId, clientId, session.userId, session.audience, command.kind, command.body, noteQueue, detail, key, fingerprint, session.requestId],
+      [ticketId, clientId, session.userId, session.audience, command.kind, command.body, noteQueue, detail, keyHash, fingerprint, session.requestId],
     );
     return { ticketId, activityId: result.rows[0]!.id };
   }

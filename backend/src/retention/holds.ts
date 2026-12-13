@@ -12,7 +12,7 @@ import { ApiPeriod, period } from '../http/period.js';
 import type { Period } from '../http/period.js';
 import { InfrastructureModule, POSTGRES_POOL } from '../infrastructure.js';
 
-const scopes = ['client','support','operations','agreements','ticket'];
+const scopes = ['client','support','operations','agreements','ticket','documents','onboarding'];
 const decision = { reason: { type: 'string', maxLength: 500 }, reference: { type: 'string', maxLength: 200 } };
 const scopeField = { type: 'string', enum: scopes };
 const receipt = objectSchema({ holdId: uuid, action: { type: 'string', enum: ['placed','released'] } });
@@ -113,7 +113,7 @@ export class HoldsController {
 
   @Post()
   @HttpCode(200)
-  @ApiOperation({ summary: 'Запретить удаление записей', description: 'Требуется retention.manage. client охватывает связи, обращения, записи операций и соглашения. Для ticket нужен ticketId из очереди Compliance. Укажите основание и номер решения. Запрет не блокирует счёт.' })
+  @ApiOperation({ summary: 'Запретить удаление записей', description: 'Требуется retention.manage. client охватывает связи, обращения, записи операций, документы, анкеты и соглашения. Для ticket нужен ticketId из очереди Compliance. Укажите основание и номер решения. Запрет не блокирует счёт.' })
   @ApiBody({ schema: objectSchema({ ...decision, scope: scopeField, ticketId: uuid }, ['ticketId']) })
   @ApiHeader(keyHeader)
   @ApiOkResponse({ schema: receipt })

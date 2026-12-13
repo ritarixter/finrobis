@@ -6,7 +6,8 @@ import type { Pool } from 'pg';
 import { APP_CONFIG } from '../config.js';
 import type { AppConfig } from '../config.js';
 import { POSTGRES_POOL, REDIS_CLIENT } from '../infrastructure.js';
-import { digestToken, hashPassword, openTotp, sealTotp, verifyPassword, verifyTotp } from './crypto.js';
+import { readTotp, totpKeyId } from '../key-management/totp.js';
+import { digestToken, hashPassword, sealTotp, verifyPassword, verifyTotp } from './crypto.js';
 
 export type Audience = 'customer' | 'staff';
 
@@ -21,6 +22,7 @@ interface Credentials {
   version: string;
   passwordHash: string;
   totpSecret: string;
+  totpKeyId: string | null;
 }
 
 @Injectable()
@@ -54,17 +56,17 @@ export class AuthService {
     const result = await this.postgres.query(
       `WITH changed AS (
           INSERT INTO auth.credentials
-            (user_id, audience, bound_email, password_hash, totp_secret, email_verified_at, phone_verified_at)
-          SELECT id, $2, email, $3, $4, $5, $6 FROM client_identity.users WHERE id = $1
+            (user_id, audience, bound_email, password_hash, totp_secret, email_verified_at, phone_verified_at, totp_key_id)
+          SELECT id, $2, email, $3, $4, $5, $6, $7 FROM client_identity.users WHERE id = $1
           ON CONFLICT (user_id, audience) DO UPDATE SET
             bound_email = EXCLUDED.bound_email, password_hash = EXCLUDED.password_hash,
-            totp_secret = EXCLUDED.totp_secret, email_verified_at = EXCLUDED.email_verified_at,
+            totp_secret = EXCLUDED.totp_secret, totp_key_id = EXCLUDED.totp_key_id, email_verified_at = EXCLUDED.email_verified_at,
             phone_verified_at = EXCLUDED.phone_verified_at, disabled_at = NULL, version = gen_random_uuid()
           RETURNING user_id, audience
        )
        INSERT INTO auth.security_events (user_id, audience, event)
        SELECT user_id, audience, 'credentials_set' FROM changed`,
-      [userId, audience, passwordHash, encryptedSecret, contactVerification?.emailAt, contactVerification?.phoneAt],
+      [userId, audience, passwordHash, encryptedSecret, contactVerification?.emailAt, contactVerification?.phoneAt, totpKeyId(this.key)],
     );
     return result.rowCount === 1;
   }
@@ -76,7 +78,7 @@ export class AuthService {
     await this.limit(`ip:${digestToken(ip)}`, 50);
 
     const { rows: [credentials] } = await this.postgres.query<Credentials>(
-      `SELECT c.user_id AS "userId", c.version, c.password_hash AS "passwordHash", c.totp_secret AS "totpSecret"
+      `SELECT c.user_id AS "userId", c.version, c.password_hash AS "passwordHash", c.totp_secret AS "totpSecret", c.totp_key_id AS "totpKeyId"
        FROM client_identity.users AS u
        JOIN auth.credentials AS c ON c.user_id = u.id AND c.bound_email = u.email
        WHERE u.email = lower($1) AND c.audience = $2 AND c.disabled_at IS NULL`,
@@ -86,7 +88,8 @@ export class AuthService {
     await this.limit(`account:${audience}:${credentials?.userId ?? digestToken(email.toLowerCase())}`, 8);
     const validPassword = await verifyPassword(password, credentials?.passwordHash);
     if (credentials && validPassword) {
-      const secret = openTotp(credentials.totpSecret, key, `${audience}:${credentials.userId}`);
+      const secret = readTotp(credentials.totpSecret, `${audience}:${credentials.userId}`,
+        credentials.totpKeyId,[key,...this.config.previousTotpKeys]);
       const step = verifyTotp(secret, otp);
       if (step !== null) {
         const token = randomBytes(32).toString('base64url');

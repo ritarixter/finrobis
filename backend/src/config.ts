@@ -1,3 +1,7 @@
+import { keyRing } from './key-management/envelope.js';
+import type { KeyRing } from './key-management/envelope.js';
+import { documentPolicy } from './documents/crypto.js';
+import type { DocumentPolicy } from './documents/crypto.js';
 import { isIP } from 'node:net';
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -9,6 +13,9 @@ export interface AppConfig {
   databaseUrl: string;
   redisUrl: string;
   authTotpKey?: Buffer;
+  previousTotpKeys: Buffer[];
+  documents?: DocumentPolicy;
+  onboarding?: KeyRing;
   trustedProxyIps: string[];
   apiLimits: { ip: number; read: number; write: number; privileged: number };
 }
@@ -59,13 +66,26 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('AUTH_TOTP_KEY must be a base64url-encoded 32-byte key');
   }
 
+  const authTotpKey = rawTotpKey ? Buffer.from(rawTotpKey, 'base64url') : undefined;
+  const previous = env.AUTH_TOTP_PREVIOUS_KEYS?.trim().split(',').filter(Boolean) ?? [];
+  const previousTotpKeys = previous.map(value => Buffer.from(value, 'base64url'));
+  const documents = documentPolicy(env,authTotpKey);
+  if (previous.length > 3 || (previous.length && !authTotpKey) ||
+      new Set([rawTotpKey,...previous]).size !== previous.length + 1 ||
+      previousTotpKeys.some((key,i) => key.length !== 32 || key.toString('base64url') !== previous[i] ||
+        key.equals(authTotpKey!) || Array.from(documents?.keys.values() ?? []).some(k => k.equals(key)))) {
+    throw new Error('Invalid previous authentication keys');
+  }
+  const reserved = [...previousTotpKeys,...(documents?.keys.values() ?? [])];
+  if (authTotpKey) reserved.push(authTotpKey);
+  const onboarding = env.ONBOARDING_KEYS?.trim() ? keyRing(env.ONBOARDING_KEYS,reserved) : undefined;
   return {
     environment,
     host: env.HOST?.trim() || '127.0.0.1',
     port: Number(port),
     databaseUrl: connectionUrl(env, 'DATABASE_URL', ['postgres:', 'postgresql:']),
     redisUrl: connectionUrl(env, 'REDIS_URL', ['redis:', 'rediss:']),
-    authTotpKey: rawTotpKey ? Buffer.from(rawTotpKey, 'base64url') : undefined,
+    authTotpKey, previousTotpKeys, documents, onboarding,
     trustedProxyIps,
     apiLimits: {
       ip: perMinute(env.API_IP_PER_MINUTE, 300),
