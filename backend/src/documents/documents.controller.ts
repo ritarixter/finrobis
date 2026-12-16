@@ -64,6 +64,15 @@ export class DocumentsController {
       textField(body,'category',20),textField(body,'reference',200).trim());
   }
 
+  @Get('requests/:documentRequestId')
+  @AuditRead('document.request.read')
+  @ApiOperation({ summary: 'Получить запрос документа' })
+  @ApiOkResponse({ schema: summary })
+  getRequest(@Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) id: string,
+    @Param('documentRequestId', ParseUUIDPipe) documentRequestId: string) {
+    return this.service.getRequest(commandActor(req),id.toLowerCase(),documentRequestId.toLowerCase());
+  }
+
   @Get('requests/:documentRequestId/files')
   @AuditRead('document.versions.read')
   @ApiOperation({ summary: 'История версий от новых к старым',

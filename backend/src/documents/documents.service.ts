@@ -88,6 +88,19 @@ export class DocumentsService {
     });
   }
 
+  getRequest(actor: Actor, clientId: string, documentRequestId: string) {
+    return transaction(this.db, async db => {
+      const membership = await this.scope(db,actor,clientId);
+      const { rows: [row] } = await db.query(
+        `${overview}
+         WHERE r.client_id=$1 AND r.id=$2 AND ($3::uuid IS NULL OR r.membership_id=$3)`,
+        [clientId,documentRequestId,membership],
+      );
+      if (!row) throw new NotFoundException();
+      return row;
+    });
+  }
+
   versions(actor: Actor, clientId: string, requestId: string, after?: string) {
     return transaction(this.db, async db => {
       const membership = await this.scope(db,actor,clientId);
