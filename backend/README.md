@@ -98,6 +98,8 @@ Remove-Variable authKey
 
 `OperationsService.register` регистрирует стабильный идентификатор в серверных модулях и принимает текущую транзакцию PostgreSQL при необходимости. Для регистрации нет HTTP-маршрута. Финансовые модули будут регистрировать операции при создании своих доменных записей.
 
+Ответы для `customer` и `staff` описаны в Swagger разными схемами (`CustomerTicket…` и `StaffTicket…`) с примерами по одному обращению. Ответ клиенту собирается только из разрешённых полей в `src/support/support.service.ts`: новое поле в запросе не попадёт в кабинет, пока его явно не добавят в список. `updatedAt` у клиента — время последнего публичного изменения; внутренние заметки его не меняют.
+
 Для отдельной тестовой базы выполните `npm.cmd run db:migrate -- --database-url-var TEST_DATABASE_URL`, затем `npm.cmd run test:support:integration`. Тесты используют локальную Redis DB 12 либо `TEST_SUPPORT_REDIS_URL`.
 
 ## Сессии, уведомления и документы
@@ -110,6 +112,7 @@ Remove-Variable authKey
 | `GET /auth/{audience}/sessions`, `POST /auth/{audience}/sessions/{sessionId}/revoke` | Активные входы и завершение другого сеанса |
 | `GET /auth/{audience}/security-events` | Личная история входов и изменений доступа |
 | `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Почта не подключена |
+| `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке. Ничего не отмечает прочитанным |
 | `GET /customer/clients/{clientId}/agreements` | Версии условий физлица. Добавьте `/{documentId}` для чтения текста |
 | `POST /customer/clients/{clientId}/agreements/{documentId}/accept` | После согласия передайте `accepted: true`, точные `version` и `sha256` показанного документа |
 
