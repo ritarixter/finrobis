@@ -7,32 +7,75 @@ import {
   Post, Query, Req, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { ApiResponseNoStatusOptions, SchemaObject } from '@nestjs/swagger';
 import { bodyRecord, SessionAudience, SessionGuard, textField } from '../auth/auth.http.js';
 import type { SessionRequest } from '../auth/auth.http.js';
 import { afterQuery, cursor, objectSchema, pageSchema, QueryFields, timestamp, uuid } from '../http/contract.js';
-import { categories, queues, statuses, SupportService } from './support.service.js';
+import {
+  categories, customerActivityFields, customerTicketFields, operationReferenceFields, queues,
+  staffActivityFields, staffTicketFields, statuses, SupportService,
+} from './support.service.js';
+import {
+  customerTicketExample, customerTicketsExample, staffTicketExample, staffTicketsExample,
+} from './support.examples.js';
 import type { SupportCommand } from './support.service.js';
 
 const receipt = objectSchema({ ticketId: uuid, activityId: uuid });
-const ticketFields = {
+
+// Every field a support response may contain. The customer and staff schemas are
+// built from the same allow-lists the service uses, with additionalProperties: false.
+const ticketProperties: Record<(typeof staffTicketFields)[number], SchemaObject> = {
   id: uuid, clientId: uuid, category: { type: 'string', enum: [...categories] }, subject: { type: 'string' },
-  status: { type: 'string', enum: [...statuses] }, createdAt: timestamp, updatedAt: timestamp,
+  status: { type: 'string', enum: [...statuses] }, createdAt: timestamp,
+  updatedAt: { ...timestamp, description: 'Для клиента — время последнего публичного изменения' },
   queue: { type: 'string', enum: [...queues] }, version: { type: 'integer', minimum: 1 },
 };
-const tickets = pageSchema('tickets', objectSchema(ticketFields, ['queue', 'version']));
-const ticketDetails = objectSchema({
-  ticket: objectSchema({ ...ticketFields, operation: objectSchema({
-    id: uuid, recordedAt: timestamp, kind: { type: 'string',
-      enum: ['fiat_deposit', 'fiat_withdrawal', 'crypto_deposit', 'crypto_withdrawal', 'conversion'] },
-  }) }, ['queue', 'version', 'operation']),
-  activity: { type: 'array', maxItems: 50, items: objectSchema({
-    id: uuid, audience: { type: 'string', enum: ['customer', 'staff'] }, body: { type: 'string' },
-    kind: { type: 'string', enum: ['created', 'reply', 'status', 'escalated', 'operation_linked', 'note'] },
-    createdAt: timestamp, actorId: uuid, detail: { type: 'object', nullable: true },
-    noteQueue: { type: 'string', nullable: true, enum: [...queues, null] },
-  }, ['actorId', 'detail', 'noteQueue']) },
-  nextCursor: cursor,
-});
+const activityProperties: Record<(typeof staffActivityFields)[number], SchemaObject> = {
+  id: uuid, audience: { type: 'string', enum: ['customer', 'staff'] }, body: { type: 'string' },
+  kind: { type: 'string', enum: ['created', 'reply', 'status', 'escalated', 'operation_linked', 'note'] },
+  createdAt: timestamp, actorId: uuid, detail: { type: 'object', nullable: true },
+  noteQueue: { type: 'string', nullable: true, enum: [...queues, null] },
+};
+const operationProperties: Record<(typeof operationReferenceFields)[number], SchemaObject> = {
+  id: uuid, recordedAt: timestamp, kind: { type: 'string',
+    enum: ['fiat_deposit', 'fiat_withdrawal', 'crypto_deposit', 'crypto_withdrawal', 'conversion'] },
+};
+
+function only<K extends string>(source: Record<K, SchemaObject>, keys: readonly K[]) {
+  return Object.fromEntries(keys.map((key) => [key, source[key]])) as Record<K, SchemaObject>;
+}
+
+function view(title: string, ticketKeys: readonly (typeof staffTicketFields)[number][],
+  activityKeys: readonly (typeof staffActivityFields)[number][], description: string) {
+  const ticket = only(ticketProperties, ticketKeys);
+  return {
+    ticket: { ...objectSchema(ticket), title: `${title}Ticket`, description },
+    details: { ...objectSchema({
+      ticket: objectSchema({ ...ticket, operation: objectSchema(operationProperties) }, ['operation']),
+      activity: { type: 'array', maxItems: 50, items: objectSchema(only(activityProperties, activityKeys)) },
+      nextCursor: cursor,
+    }), title: `${title}TicketDetails`, description },
+  };
+}
+
+export const customerView = view('Customer', customerTicketFields, customerActivityFields,
+  'Ответ для audience=customer. Только публичные сообщения, без очереди, версии, автора и служебных деталей.');
+export const staffView = view('Staff', staffTicketFields, staffActivityFields,
+  'Ответ для audience=staff. Заметки видны только сотрудникам с доступом к очереди, где их оставили.');
+export const customerTickets = { ...pageSchema('tickets', customerView.ticket), title: 'CustomerTicketPage' };
+export const staffTickets = { ...pageSchema('tickets', staffView.ticket), title: 'StaffTicketPage' };
+
+function byAudience(customer: SchemaObject, staff: SchemaObject, customerExample: unknown, staffExample: unknown) {
+  return {
+    description: 'Состав полей зависит от audience в пути: customer или staff.',
+    schema: { oneOf: [customer, staff] },
+    examples: {
+      customer: { summary: 'audience=customer', value: customerExample },
+      staff: { summary: 'audience=staff', value: staffExample },
+    },
+  } as ApiResponseNoStatusOptions;
+}
+
 const orderQuery = { name: 'order', enum: ['oldest', 'newest'], required: false,
   description: 'По дате создания. По умолчанию сначала старые. Для продолжения сохраните порядок и фильтры.' };
 const optionalCursor = new ParseUUIDPipe({ optional: true });
@@ -73,7 +116,7 @@ export class SupportController {
   @Get()
   @AuditRead('support.list')
   @ApiOperation({ summary: 'Обращения клиента по дате создания. Фильтр queue доступен сотрудникам' })
-  @ApiOkResponse({ schema: tickets })
+  @ApiOkResponse(byAudience(customerTickets, staffTickets, customerTicketsExample, staffTicketsExample))
   @Header('Cache-Control', 'no-store')
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })
@@ -96,7 +139,7 @@ export class SupportController {
   @Get(':ticketId')
   @AuditRead('support.read')
   @ApiOperation({ summary: 'Обращение и история от старых сообщений к новым', description: 'Клиенту видны только публичные сообщения. Сотруднику для ссылки на операцию нужно право operation.reference.read.' })
-  @ApiOkResponse({ schema: ticketDetails })
+  @ApiOkResponse(byAudience(customerView.details, staffView.details, customerTicketExample, staffTicketExample))
   @Header('Cache-Control', 'no-store')
   @ApiQuery(afterQuery)
   @QueryFields('after')
@@ -220,7 +263,7 @@ export class SupportQueueController {
   @Get(':queue/tickets')
   @AuditRead('support.queue')
   @ApiOperation({ summary: 'Общая очередь доступных сотруднику обращений по дате создания' })
-  @ApiOkResponse({ schema: tickets })
+  @ApiOkResponse({ schema: staffTickets, example: staffTicketsExample })
   @Header('Cache-Control', 'no-store')
   @ApiParam({ name: 'queue', enum: queues })
   @ApiQuery({ name: 'status', enum: statuses, required: false })
