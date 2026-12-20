@@ -30,9 +30,9 @@ const status = {
   actorId: agentId, detail: { previousStatus: 'open', status: 'awaiting_customer' }, noteQueue: null,
 };
 
-// The customer sees the time of the last public reply, not of the internal note or status change.
+// A visible status change updates the customer timestamp. An internal note does not.
 export const customerTicketExample = {
-  ticket: { ...base, updatedAt: '2026-12-14T10:15:00.000Z' },
+  ticket: { ...base, updatedAt: status.createdAt },
   activity: [created, reply],
   nextCursor: null,
 };

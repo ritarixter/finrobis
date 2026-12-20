@@ -48,11 +48,13 @@ function only<K extends string>(source: Record<K, SchemaObject>, keys: readonly 
 function view(title: string, ticketKeys: readonly (typeof staffTicketFields)[number][],
   activityKeys: readonly (typeof staffActivityFields)[number][], description: string) {
   const ticket = only(ticketProperties, ticketKeys);
+  const activity = only(activityProperties, activityKeys);
+  if (title === 'Customer') activity.kind = { type: 'string', enum: ['created', 'reply'] };
   return {
     ticket: { ...objectSchema(ticket), title: `${title}Ticket`, description },
     details: { ...objectSchema({
       ticket: objectSchema({ ...ticket, operation: objectSchema(operationProperties) }, ['operation']),
-      activity: { type: 'array', maxItems: 50, items: objectSchema(only(activityProperties, activityKeys)) },
+      activity: { type: 'array', maxItems: 50, items: objectSchema(activity) },
       nextCursor: cursor,
     }), title: `${title}TicketDetails`, description },
   };
@@ -65,10 +67,11 @@ export const staffView = view('Staff', staffTicketFields, staffActivityFields,
 export const customerTickets = { ...pageSchema('tickets', customerView.ticket), title: 'CustomerTicketPage' };
 export const staffTickets = { ...pageSchema('tickets', staffView.ticket), title: 'StaffTicketPage' };
 
-function byAudience(customer: SchemaObject, staff: SchemaObject, customerExample: unknown, staffExample: unknown) {
+function byAudience(customer: SchemaObject, staff: SchemaObject, customerExample: unknown, staffExample: unknown, allowOverlap = false) {
   return {
     description: 'Состав полей зависит от audience в пути: customer или staff.',
-    schema: { oneOf: [customer, staff] },
+    // Both list schemas accept an empty page. Cards remain mutually exclusive.
+    schema: allowOverlap ? { anyOf: [customer, staff] } : { oneOf: [customer, staff] },
     examples: {
       customer: { summary: 'audience=customer', value: customerExample },
       staff: { summary: 'audience=staff', value: staffExample },
@@ -116,7 +119,7 @@ export class SupportController {
   @Get()
   @AuditRead('support.list')
   @ApiOperation({ summary: 'Обращения клиента по дате создания. Фильтр queue доступен сотрудникам' })
-  @ApiOkResponse(byAudience(customerTickets, staffTickets, customerTicketsExample, staffTicketsExample))
+  @ApiOkResponse(byAudience(customerTickets, staffTickets, customerTicketsExample, staffTicketsExample, true))
   @Header('Cache-Control', 'no-store')
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })

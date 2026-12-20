@@ -39,7 +39,8 @@ beforeAll(async () => {
   const compile = schema => ajv.compile(jsonSchema(schema));
   schemas = {
     raw: { list, card, queue },
-    customerList: compile(list.schema.oneOf[0]), staffList: compile(list.schema.oneOf[1]),
+    list: compile(list.schema),
+    customerList: compile(list.schema.anyOf[0]), staffList: compile(list.schema.anyOf[1]),
     customerCard: compile(card.schema.oneOf[0]), staffCard: compile(card.schema.oneOf[1]),
     queue: compile(queue.schema),
   };
@@ -73,15 +74,26 @@ function valid(validate, body) {
 
 const tickets = (audience, id) => `support/${audience}/clients/${id}/tickets`;
 
+it('validates the complete list contract for empty customer and staff pages', async () => {
+  const id = await f.client();
+  const customer = await f.account(id);
+  const staff = await f.account(id, 'customer_support.standard');
+  for (const [user, audience] of [[customer, 'customer'], [staff, 'staff']]) {
+    const { body } = await user.get(tickets(audience, id)).expect(200);
+    expect(body).toEqual({ tickets: [], nextCursor: null });
+    valid(schemas.list, body);
+  }
+});
+
 it('documents two explicit variants for list and card, and only the staff variant for the queue', async () => {
   const { list, card, queue } = schemas.raw;
   for (const content of [list, card]) {
-    expect(content.schema.oneOf.map(s => s.title)).toEqual(
+    expect((content === list ? content.schema.anyOf : content.schema.oneOf).map(s => s.title)).toEqual(
       content === list ? ['CustomerTicketPage', 'StaffTicketPage'] : ['CustomerTicketDetails', 'StaffTicketDetails'],
     );
     expect(Object.keys(content.examples)).toEqual(['customer', 'staff']);
   }
-  const customerTicket = list.schema.oneOf[0].properties.tickets.items;
+  const customerTicket = list.schema.anyOf[0].properties.tickets.items;
   expect(customerTicket.additionalProperties).toBe(false);
   expect(Object.keys(customerTicket.properties).sort()).toEqual(customerTicketKeys);
   const customerCard = card.schema.oneOf[0].properties;
@@ -95,6 +107,9 @@ it('documents two explicit variants for list and card, and only the staff varian
   valid(schemas.customerList, customerTicketsExample);
   valid(schemas.staffList, staffTicketsExample);
   valid(schemas.customerCard, customerTicketExample);
+  const invalid = structuredClone(customerTicketExample);
+  invalid.activity[0].kind = 'note';
+  expect(schemas.customerCard(invalid)).toBe(false);
   valid(schemas.staffCard, staffTicketExample);
   valid(schemas.queue, staffTicketsExample);
   expect(schemas.customerCard(staffTicketExample)).toBe(false);
