@@ -1,9 +1,10 @@
-import { BadRequestException, Controller, Get, HttpCode, Inject, Injectable, NotFoundException, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, HttpCode, Inject, Injectable, NotFoundException, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Pool } from 'pg';
 import { commandActor, lockSession, transaction } from '../commands.js';
 import type { Actor } from '../commands.js';
 import { afterQuery, objectSchema, pageSchema, QueryFields, timestamp, uuid } from '../http/contract.js';
+import { ApiPeriod, period, type Period } from '../http/period.js';
 import { POSTGRES_POOL } from '../infrastructure.js';
 import { SessionGuard } from './auth.http.js';
 import type { SessionRequest } from './auth.http.js';
@@ -17,6 +18,8 @@ const eventFields = objectSchema({
   id: uuid, event: { type: 'string', enum: events }, recordedAt: timestamp,
   sessionId: { ...uuid, nullable: true }, requestId: { ...uuid, nullable: true },
 });
+const personalEvents = `SELECT id, event, recorded_at AS "recordedAt", session_id AS "sessionId", request_id AS "requestId"
+  FROM auth.security_events WHERE user_id = $1 AND audience = $2`;
 const optionalId = new ParseUUIDPipe({ optional: true });
 
 @Injectable()
@@ -40,14 +43,25 @@ export class SessionService {
     return { sessions: rows.slice(0, 50), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
 
-  async history(actor: Actor, after?: string) {
+  async event(actor: Actor, eventId: string) {
+    const { rows: [event] } = await this.postgres.query(
+      `${personalEvents} AND id = $3`, [actor.userId, actor.audience, eventId],
+    );
+    if (!event) throw new NotFoundException();
+    return event;
+  }
+
+  async history(actor: Actor, dates: Period, after?: string) {
     const { rows } = await this.postgres.query(
-      `SELECT id, event, recorded_at AS "recordedAt", session_id AS "sessionId", request_id AS "requestId"
-       FROM auth.security_events WHERE user_id = $1 AND audience = $2
-         AND ($3::uuid IS NULL OR (recorded_at, id) < (
-           SELECT recorded_at, id FROM auth.security_events WHERE user_id = $1 AND audience = $2 AND id = $3
-         ))
-       ORDER BY recorded_at DESC, id DESC LIMIT 51`, [actor.userId, actor.audience, after],
+      `WITH visible AS NOT MATERIALIZED (${personalEvents}
+         AND ($3::timestamptz IS NULL OR recorded_at >= $3)
+         AND ($4::timestamptz IS NULL OR recorded_at < $4))
+       SELECT * FROM visible
+       WHERE $5::uuid IS NULL OR ("recordedAt", id) < (
+         SELECT "recordedAt", id FROM visible WHERE id = $5
+       )
+       ORDER BY "recordedAt" DESC, id DESC LIMIT 51`,
+      [actor.userId, actor.audience, dates.start, dates.end, after],
     );
     return { events: rows.slice(0, 50), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
@@ -102,11 +116,25 @@ export class SessionController {
   }
 
   @Get('security-events')
-  @ApiOperation({ summary: 'Моя история входов, выходов и изменений доступа от новых к старым' })
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Моя история входов, выходов и изменений доступа от новых к старым',
+    description: 'До 50 событий за период по recordedAt. Передавайте nextCursor как after с теми же границами. Без дат доступна вся история текущего типа входа.' })
   @ApiOkResponse({ schema: pageSchema('events', eventFields) })
+  @ApiPeriod()
   @ApiQuery(afterQuery)
-  @QueryFields('after')
-  history(@Req() req: SessionRequest, @Query('after', optionalId) after?: string) {
-    return this.sessions.history(commandActor(req), after);
+  @QueryFields('after', 'from', 'to')
+  history(@Req() req: SessionRequest, @Query('after', optionalId) after?: string,
+    @Query('from') from?: string, @Query('to') to?: string) {
+    return this.sessions.history(commandActor(req), period(from, to), after);
+  }
+
+  @Get('security-events/:eventId')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Получить одно своё событие безопасности',
+    description: 'Если target уведомления равен security-events, передайте reference как eventId. Чтение события не меняет отметку о прочтении. Для чужого или неизвестного события возвращается 404.' })
+  @ApiParam({ name: 'eventId', schema: uuid })
+  @ApiOkResponse({ schema: eventFields })
+  event(@Req() req: SessionRequest, @Param('eventId', ParseUUIDPipe) eventId: string) {
+    return this.sessions.event(commandActor(req), eventId);
   }
 }
