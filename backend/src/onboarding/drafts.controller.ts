@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Module, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthModule } from '../auth/auth.module.js';
 import { bodyRecord, SessionAudience, SessionGuard } from '../auth/auth.http.js';
 import type { SessionRequest } from '../auth/auth.http.js';
@@ -11,6 +11,7 @@ import { sectionChoices,sectionNames } from './sections.js';
 
 const section = { type: 'string',enum: sectionNames };
 const revision = { type: 'integer',minimum: 1 };
+const savedSection = { oneOf: sectionChoices.map(choice => objectSchema({ ...choice,revision,savedAt: timestamp })) };
 
 @ApiTags('Onboarding drafts')
 @ApiBearerAuth()
@@ -25,17 +26,29 @@ export class DraftsController {
     description: 'Только действующий представитель клиента на этапе onboarding. Видны последние сохранённые разделы текущей связи. Для нового раздела используйте revision 0.' })
   @ApiOkResponse({ schema: objectSchema({
     kind: { type: 'string',enum: ['individual','business'] },allowedSections: { type: 'array',items: section },
-    sections: { type: 'array',maxItems: 4,items: { oneOf: sectionChoices.map(choice =>
-      objectSchema({ ...choice,revision,savedAt: timestamp })) } },
+    sections: { type: 'array',maxItems: 4,items: savedSection },
   }) })
   read(@Req() req: SessionRequest, @Param('clientId',ParseUUIDPipe) id: string) {
     return this.drafts.read(commandActor(req),id.toLowerCase());
   }
 
+  @Get('sections/:section')
+  @ApiOperation({ summary: 'Последняя версия одного раздела черновика',
+    description: 'Только действующий представитель клиента на этапе onboarding. После конфликта можно перечитать изменённый раздел.' })
+  @ApiParam({ name: 'section',enum: sectionNames })
+  @ApiOkResponse({ schema: savedSection })
+  @ApiResponse({ status: 400,description: 'Неизвестный или неподходящий для типа клиента раздел' })
+  @ApiResponse({ status: 403,description: 'Доступ прекращён или клиент не на этапе onboarding' })
+  @ApiResponse({ status: 404,description: 'Раздел ещё не сохранён' })
+  @ApiResponse({ status: 503,description: 'Ключ раздела недоступен' })
+  readSection(@Req() req: SessionRequest, @Param('clientId',ParseUUIDPipe) id: string, @Param('section') name: string) {
+    return this.drafts.readSection(commandActor(req),id.toLowerCase(),name);
+  }
+
   @Post()
   @HttpCode(200)
   @ApiOperation({ summary: 'Сохранить один раздел анкеты целиком',
-    description: 'Передайте все поля раздела, которые нужно оставить. Остальные разделы сохранятся. Физлицо заполняет identity, компания — company и ownership. Для обоих доступны activity и tax. Доли и суммы передаются строками. При 409 перечитайте черновик. Сохранение не означает проверку или активацию.' })
+    description: 'Передайте все поля раздела, которые нужно оставить. Остальные разделы сохранятся. Физлицо заполняет identity, компания — company и ownership. Для обоих доступны activity и tax. Доли и суммы передаются строками. При 409 перечитайте раздел или черновик. Сохранение не означает проверку или активацию.' })
   @ApiHeader(keyHeader)
   @ApiBody({ schema: { oneOf: sectionChoices.map(choice => objectSchema({
       ...choice,revision: { type: 'integer',minimum: 0,maximum: 2147483646 },

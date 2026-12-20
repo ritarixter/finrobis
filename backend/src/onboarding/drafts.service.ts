@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Pool,PoolClient } from 'pg';
 import { customerScope } from '../auth/client-scope.js';
@@ -56,6 +56,26 @@ export class DraftsService {
         }
       });
       return { kind,allowedSections: byKind[kind],sections };
+    });
+  }
+
+  readSection(actor: Actor, clientId: string, name: string) {
+    return transaction(this.db,async db => {
+      const { membershipId,kind } = await this.scope(db,actor,clientId);
+      const section = byKind[kind].find(candidate => candidate === name);
+      if (!section) throw new BadRequestException();
+      const { rows: [row] } = await db.query<Revision>(
+        `SELECT ${columns} FROM onboarding.draft_revisions
+         WHERE client_id=$1 AND membership_id=$2 AND section=$3
+         ORDER BY revision DESC LIMIT 1`, [clientId,membershipId,section],
+      );
+      if (!row) throw new NotFoundException();
+      const bytes = decrypt(row,this.keys,draftBinding(row));
+      try {
+        return { section: row.section,revision: row.revision,savedAt: row.savedAt,values: JSON.parse(bytes.toString('utf8')) };
+      } finally {
+        bytes.fill(0);
+      }
     });
   }
 
