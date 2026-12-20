@@ -110,11 +110,14 @@ Remove-Variable authKey
 |---|---|
 | `GET /customer/clients` | После входа возьмите свой `clientId` из `clients[].id` |
 | `GET /auth/{audience}/sessions`, `POST /auth/{audience}/sessions/{sessionId}/revoke` | Активные входы и завершение другого сеанса |
-| `GET /auth/{audience}/security-events` | Личная история входов и изменений доступа |
+| `GET /auth/{audience}/security-events` | Личная история по времени события. Параметры `from` и `to` необязательны. Передавайте `after` с прежними границами. |
+| `GET /auth/{audience}/security-events/{eventId}` | Одно своё событие в том же формате, что в списке. Для чужой или отсутствующей записи возвращается 404. |
 | `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Почта не подключена |
 | `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке. Ничего не отмечает прочитанным |
 | `GET /customer/clients/{clientId}/agreements` | Версии условий физлица. Добавьте `/{documentId}` для чтения текста |
 | `POST /customer/clients/{clientId}/agreements/{documentId}/accept` | После согласия передайте `accepted: true`, точные `version` и `sha256` показанного документа |
+
+Для уведомления с `target=security-events` используйте `reference` как номер события. Например, `GET /api/v1/auth/customer/security-events?from=2026-12-14T00:00:00Z&to=2026-12-15T00:00:00Z` вернёт историю за 14 декабря по UTC. Открытие события не меняет отметку о прочтении уведомления.
 
 Документы выдаёт внутренний `AgreementsService.issue` для конкретной связи пользователя с клиентом. Публикации по HTTP нет. Для новой редакции передают `replaces` с номером предыдущей. Автоматически утверждённых текстов или правил для компаний нет.
 
