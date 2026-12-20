@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, ForbiddenException, Get, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Controller, ForbiddenException, Get, Header, HttpCode, Inject, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Pool } from 'pg';
 import { AuthModule } from '../auth/auth.module.js';
@@ -43,6 +43,16 @@ export class InboxService {
        ORDER BY "createdAt" DESC,id DESC LIMIT 51`, [actor.userId, state, after],
     );
     return { notifications: rows.slice(0,50), nextCursor: rows.length > 50 ? rows[49].id : null };
+  }
+
+  // Same visibility as the list, across all pages. Reading the count changes nothing.
+  async unreadCount(actor: Actor) {
+    if (actor.audience !== 'customer') throw new ForbiddenException();
+    const { rows: [row] } = await this.db.query<{ unreadCount: number }>(
+      `WITH scoped AS NOT MATERIALIZED (${visible})
+       SELECT count(*)::int AS "unreadCount" FROM scoped WHERE "readAt" IS NULL`, [actor.userId],
+    );
+    return { unreadCount: row!.unreadCount };
   }
 
   markRead(actor: Actor, id: string) {
@@ -91,6 +101,16 @@ export class InboxController {
   list(@Req() req: SessionRequest, @Query('state') state?: string,
     @Query('after', new ParseUUIDPipe({ optional: true })) after?: string) {
     return this.inbox.list(commandActor(req), state, after);
+  }
+
+  @Get('unread-count')
+  @QueryFields()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Число моих непрочитанных уведомлений',
+    description: 'Считаются все непрочитанные уведомления на всех страницах списка по тем же правилам видимости. Пользователь определяется по сессии. Запрос ничего не отмечает прочитанным.' })
+  @ApiOkResponse({ schema: objectSchema({ unreadCount: { type: 'integer', minimum: 0 } }), example: { unreadCount: 52 } })
+  unreadCount(@Req() req: SessionRequest) {
+    return this.inbox.unreadCount(commandActor(req));
   }
 
   @Post(':notificationId/read')

@@ -60,9 +60,55 @@ const transitions: Record<Status, readonly Status[]> = {
   closed: [],
 };
 
-function visibleTicket(ticket: Ticket, customer: boolean) {
-  const { queue, version, customerUpdatedAt, operationId: _operationId, ...visible } = ticket;
-  return customer ? { ...visible, updatedAt: customerUpdatedAt } : { ...visible, queue, version };
+interface Activity {
+  id: string;
+  audience: 'customer' | 'staff';
+  actorId: string;
+  kind: string;
+  body: string;
+  detail: unknown;
+  createdAt: Date;
+  noteQueue: Queue | null;
+}
+
+// Cabinet responses are built only from these allow-lists. A column added to a
+// query never reaches the customer until someone adds it here on purpose.
+export const customerTicketFields = ['id', 'clientId', 'category', 'subject', 'status', 'createdAt', 'updatedAt'] as const;
+export const staffTicketFields = [...customerTicketFields, 'queue', 'version'] as const;
+export const customerActivityFields = ['id', 'audience', 'kind', 'body', 'createdAt'] as const;
+export const staffActivityFields = [...customerActivityFields, 'actorId', 'detail', 'noteQueue'] as const;
+export const operationReferenceFields = ['id', 'kind', 'recordedAt'] as const;
+
+type CustomerTicket = Pick<Ticket, (typeof customerTicketFields)[number]>;
+type StaffTicket = Pick<Ticket, (typeof staffTicketFields)[number]>;
+type CustomerActivity = Pick<Activity, (typeof customerActivityFields)[number]>;
+type StaffActivity = Pick<Activity, (typeof staffActivityFields)[number]>;
+
+function pick<T extends object, K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> {
+  const result = {} as Pick<T, K>;
+  for (const key of keys) result[key] = source[key];
+  return result;
+}
+
+// The customer sees the time of the last public change, never internal activity.
+export function customerTicket(ticket: Ticket): CustomerTicket {
+  return pick({ ...ticket, updatedAt: ticket.customerUpdatedAt }, customerTicketFields);
+}
+
+export function staffTicket(ticket: Ticket): StaffTicket {
+  return pick(ticket, staffTicketFields);
+}
+
+export function customerActivity(entry: Activity): CustomerActivity {
+  return pick(entry, customerActivityFields);
+}
+
+export function staffActivity(entry: Activity): StaffActivity {
+  return pick(entry, staffActivityFields);
+}
+
+function visibleTicket(ticket: Ticket, customer: boolean): CustomerTicket | StaffTicket {
+  return customer ? customerTicket(ticket) : staffTicket(ticket);
 }
 
 @Injectable()
@@ -157,7 +203,7 @@ export class SupportService {
     );
     if (!page?.allowed) throw new ForbiddenException();
     return {
-      tickets: page.tickets.slice(0, 50).map((ticket) => visibleTicket(ticket, false)),
+      tickets: page.tickets.slice(0, 50).map(staffTicket),
       nextCursor: page.tickets.length > 50 ? page.tickets[49]!.id : null,
     };
   }
@@ -170,10 +216,7 @@ export class SupportService {
       const operation = scope.canViewOperation && ticket.operationId
         ? await this.operations.findForClient(clientId, ticket.operationId, db)
         : null;
-      const { rows } = await db.query<{
-        id: string; audience: 'customer' | 'staff'; actorId: string; kind: string;
-        body: string; detail: unknown; createdAt: Date; noteQueue: Queue | null;
-      }>(
+      const { rows } = await db.query<Activity>(
         `WITH visible AS NOT MATERIALIZED (
            SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue",
                   created_at AS "createdAt"
@@ -190,10 +233,11 @@ export class SupportService {
       );
       const page = rows.slice(0, 50);
       return {
-        ticket: { ...visibleTicket(ticket, scope.customer), ...(operation ? { operation } : {}) },
-        activity: scope.customer
-          ? page.map(({ id, audience, kind, body, createdAt }) => ({ id, audience, kind, body, createdAt }))
-          : page,
+        ticket: {
+          ...visibleTicket(ticket, scope.customer),
+          ...(operation ? { operation: pick(operation, operationReferenceFields) } : {}),
+        },
+        activity: page.map(scope.customer ? customerActivity : staffActivity),
         nextCursor: rows.length > 50 ? page[49]!.id : null,
       };
     });
