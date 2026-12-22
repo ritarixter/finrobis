@@ -88,7 +88,7 @@ Remove-Variable authKey
 
 | Маршрут после `/api/v1` | Контракт |
 |---|---|
-| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтр `status`, для staff также `queue`. Продолжение страницы через `after` |
+| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтры `status`, `operationId` (обращения, связанные с операцией; сотруднику нужно `operation.reference.read`), для staff также `queue`. Продолжение страницы через `after` |
 | `POST /support/{audience}/clients/{clientId}/tickets` | Создание обращения. Поля `category`, `subject`, `message` и необязательный `operationId` |
 | `GET /support/{audience}/clients/{clientId}/tickets/{ticketId}` | Обращение и доступная хронология. Продолжение хронологии через `after` |
 | `POST /support/{audience}/clients/{clientId}/tickets/{ticketId}/{action}` | `reply` и `note` принимают `message`. `status` и `escalate` принимают `version`, `reason` и соответственно `status` или `queue`. `link-operation` принимает `operationId` |
