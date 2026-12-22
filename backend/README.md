@@ -88,7 +88,7 @@ Remove-Variable authKey
 
 | Маршрут после `/api/v1` | Контракт |
 |---|---|
-| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтр `status`, для staff также `queue`. Продолжение страницы через `after` |
+| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтры `status`, `operationId` (обращения, связанные с операцией; сотруднику нужно `operation.reference.read`), для staff также `queue`. Продолжение страницы через `after` |
 | `POST /support/{audience}/clients/{clientId}/tickets` | Создание обращения. Поля `category`, `subject`, `message` и необязательный `operationId` |
 | `GET /support/{audience}/clients/{clientId}/tickets/{ticketId}` | Обращение и доступная хронология. Продолжение хронологии через `after` |
 | `POST /support/{audience}/clients/{clientId}/tickets/{ticketId}/{action}` | `reply` и `note` принимают `message`. `status` и `escalate` принимают `version`, `reason` и соответственно `status` или `queue`. `link-operation` принимает `operationId` |
@@ -112,8 +112,8 @@ Remove-Variable authKey
 | `GET /auth/{audience}/sessions`, `POST /auth/{audience}/sessions/{sessionId}/revoke` | Активные входы и завершение другого сеанса |
 | `GET /auth/{audience}/security-events` | Личная история по времени события. Параметры `from` и `to` необязательны. Передавайте `after` с прежними границами. |
 | `GET /auth/{audience}/security-events/{eventId}` | Одно своё событие в том же формате, что в списке. Для чужой или отсутствующей записи возвращается 404. |
-| `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Почта не подключена |
-| `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке. Ничего не отмечает прочитанным |
+| `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Фильтры `state` и период `from`–`to` по времени создания (UTC, конец не включается). Почта не подключена |
+| `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке, без учёта периода. Ничего не отмечает прочитанным |
 | `GET /customer/clients/{clientId}/agreements` | Версии условий физлица. Добавьте `/{documentId}` для чтения текста |
 | `POST /customer/clients/{clientId}/agreements/{documentId}/accept` | После согласия передайте `accepted: true`, точные `version` и `sha256` показанного документа |
 

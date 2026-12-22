@@ -154,23 +154,31 @@ export class SupportService {
     return ticket;
   }
 
-  async list(session: Actor, clientId: string, dates: Period, order: 'oldest' | 'newest', status?: Status, queue?: Queue, after?: string) {
+  // operationId narrows the list to tickets already linked to that operation. The operation itself is
+  // never looked up, so an unknown operation and another client's operation both give an empty page.
+  async list(
+    session: Actor, clientId: string, dates: Period, order: 'oldest' | 'newest',
+    status?: Status, queue?: Queue, after?: string, operationId?: string,
+  ) {
     return transaction(this.postgres, async db => {
       await lockSession(db, session);
       const scope = await this.scope(db, session, clientId, true);
       if (scope.customer && queue) throw new ForbiddenException();
+      if (operationId && !scope.canViewOperation) throw new ForbiddenException();
       const { rows } = await db.query<Ticket>(
         `SELECT ${ticketFields} FROM support.tickets
          WHERE client_id = $1 AND ($2 OR queue = ANY($3::text[]))
            AND ($4::text IS NULL OR status = $4)
            AND ($5::text IS NULL OR queue = $5)
            AND ($7::timestamptz IS NULL OR created_at >= $7) AND ($8::timestamptz IS NULL OR created_at < $8)
+           AND ($9::uuid IS NULL OR operation_id = $9)
            AND ($6::uuid IS NULL OR (created_at, id) ${order === 'newest' ? '<' : '>'} (
              SELECT created_at, id FROM support.tickets WHERE client_id = $1 AND id = $6
                AND ($2 OR queue = ANY($3::text[]))
            ))
          ORDER BY ${order === 'newest' ? 'created_at DESC, id DESC' : 'created_at, id'} LIMIT 51`,
-        [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after, dates.start, dates.end],
+        [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after,
+          dates.start, dates.end, operationId],
       );
       return {
         tickets: rows.slice(0, 50).map((row) => visibleTicket(row, scope.customer)),
