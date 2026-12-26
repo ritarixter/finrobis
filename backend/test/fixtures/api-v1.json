@@ -1,0 +1,664 @@
+{
+  "sourceCommit": "f28bead445bc6db62ce3cde6032c7301a50fc144",
+  "methods": {
+    "GET /api/v1/health/live": {
+      "auth": [],
+      "success": [
+        "200"
+      ],
+      "inputs": {}
+    },
+    "GET /api/v1/health/ready": {
+      "auth": [],
+      "success": [
+        "200"
+      ],
+      "inputs": {}
+    },
+    "GET /api/v1/commands/{audience}/receipt": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:requestId": "optional string uuid",
+        "header:idempotency-key": "optional string",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}/relationships": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:after": "optional string uuid"
+      }
+    },
+    "POST /api/v1/backoffice/clients/{clientId}/relationships/manager": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required object",
+        "body:application/json.managerId": "required string uuid nullable",
+        "body:application/json.reason": "required string",
+        "body:application/json.reference": "required string",
+        "body:application/json.version": "required integer"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}/relationships/manager/history": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}/audit": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid",
+        "query:requestId": "optional string uuid",
+        "query:recordId": "optional string uuid"
+      }
+    },
+    "GET /api/v1/auth/{audience}/sessions": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:after": "optional string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/auth/{audience}/sessions/{sessionId}/revoke": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "204"
+      ],
+      "inputs": {
+        "path:sessionId": "required string",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/auth/{audience}/security-events": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:after": "optional string uuid",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/auth/{audience}/security-events/{eventId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:eventId": "required string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/auth/{audience}/login": {
+      "auth": [],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:audience": "required string",
+        "body:application/json": "required object",
+        "body:application/json.email": "required string email",
+        "body:application/json.password": "required string password",
+        "body:application/json.otp": "required string"
+      }
+    },
+    "GET /api/v1/auth/{audience}/me": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/auth/{audience}/logout": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "204"
+      ],
+      "inputs": {
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/customer/clients": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:after": "optional string uuid"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string"
+      }
+    },
+    "GET /api/v1/backoffice/access/grants": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid"
+      }
+    },
+    "GET /api/v1/backoffice/access/users/{userId}/grants": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:userId": "required string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid"
+      }
+    },
+    "POST /api/v1/backoffice/access/users/{userId}/grants": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "201"
+      ],
+      "inputs": {
+        "path:userId": "required string",
+        "header:idempotency-key": "optional string",
+        "body:application/json": "required object",
+        "body:application/json.reason": "required string",
+        "body:application/json.reference": "required string",
+        "body:application/json.profileCode": "required string",
+        "body:application/json.clientId": "optional string uuid"
+      }
+    },
+    "POST /api/v1/backoffice/access/grants/{grantId}/revoke": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "204"
+      ],
+      "inputs": {
+        "path:grantId": "required string",
+        "header:idempotency-key": "optional string",
+        "body:application/json": "required object",
+        "body:application/json.reason": "required string",
+        "body:application/json.reference": "required string"
+      }
+    },
+    "GET /api/v1/support/{audience}/clients/{clientId}/tickets": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:order": "optional string",
+        "query:status": "optional string",
+        "query:queue": "optional string",
+        "query:after": "optional string uuid",
+        "query:operationId": "optional string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/support/{audience}/clients/{clientId}/tickets": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "201"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "header:idempotency-key": "required string",
+        "path:audience": "required string",
+        "body:application/json": "required object",
+        "body:application/json.category": "required string",
+        "body:application/json.subject": "required string",
+        "body:application/json.message": "required string",
+        "body:application/json.operationId": "optional string uuid"
+      }
+    },
+    "GET /api/v1/support/{audience}/clients/{clientId}/tickets/{ticketId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:ticketId": "required string",
+        "query:after": "optional string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/support/{audience}/clients/{clientId}/tickets/{ticketId}/{action}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "201"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:ticketId": "required string",
+        "path:action": "required string",
+        "header:idempotency-key": "required string",
+        "path:audience": "required string",
+        "body:application/json": "required any"
+      }
+    },
+    "GET /api/v1/support/{audience}/clients/{clientId}/receipt": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:requestId": "optional string uuid",
+        "header:idempotency-key": "optional string",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/support/staff/queues/{queue}/tickets": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:queue": "required string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:order": "optional string",
+        "query:status": "optional string",
+        "query:after": "optional string uuid"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}/operations/{operationId}/note": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:operationId": "required string"
+      }
+    },
+    "POST /api/v1/backoffice/clients/{clientId}/operations/{operationId}/note": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:operationId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required object",
+        "body:application/json.content": "required string",
+        "body:application/json.version": "required integer"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/agreements": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:after": "optional string uuid"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/agreements/{documentId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentId": "required string"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/agreements/{documentId}/acceptance": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentId": "required string"
+      }
+    },
+    "POST /api/v1/customer/clients/{clientId}/agreements/{documentId}/accept": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required object",
+        "body:application/json.accepted": "required boolean",
+        "body:application/json.version": "required string",
+        "body:application/json.sha256": "required string"
+      }
+    },
+    "GET /api/v1/customer/notifications": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "query:state": "optional string",
+        "query:after": "optional string uuid",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time"
+      }
+    },
+    "GET /api/v1/customer/notifications/unread-count": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {}
+    },
+    "POST /api/v1/customer/notifications/{notificationId}/read": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:notificationId": "required string"
+      }
+    },
+    "GET /api/v1/backoffice/clients/{clientId}/retention-holds": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:state": "optional string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid"
+      }
+    },
+    "POST /api/v1/backoffice/clients/{clientId}/retention-holds": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required object",
+        "body:application/json.reason": "required string",
+        "body:application/json.reference": "required string",
+        "body:application/json.scope": "required string",
+        "body:application/json.ticketId": "optional string uuid"
+      }
+    },
+    "POST /api/v1/backoffice/clients/{clientId}/retention-holds/{holdId}/release": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:holdId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required object",
+        "body:application/json.reason": "required string",
+        "body:application/json.reference": "required string"
+      }
+    },
+    "GET /api/v1/documents/{audience}/clients/{clientId}/requests": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "query:status": "optional string",
+        "query:from": "optional string date-time",
+        "query:to": "optional string date-time",
+        "query:after": "optional string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/documents/{audience}/clients/{clientId}/requests": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "header:idempotency-key": "required string",
+        "path:audience": "required string",
+        "body:application/json": "required object",
+        "body:application/json.membershipId": "required string uuid",
+        "body:application/json.category": "required string",
+        "body:application/json.reference": "required string"
+      }
+    },
+    "GET /api/v1/documents/{audience}/clients/{clientId}/requests/{documentRequestId}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentRequestId": "required string",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/documents/{audience}/clients/{clientId}/requests/{documentRequestId}/files": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentRequestId": "required string",
+        "query:after": "optional string uuid",
+        "path:audience": "required string"
+      }
+    },
+    "POST /api/v1/documents/{audience}/clients/{clientId}/requests/{documentRequestId}/files": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:documentRequestId": "required string",
+        "header:x-document-revision": "required integer",
+        "header:idempotency-key": "required string",
+        "path:audience": "required string",
+        "body:application/octet-stream": "required string binary"
+      }
+    },
+    "GET /api/v1/documents/{audience}/clients/{clientId}/files/{fileId}/download": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:fileId": "required string",
+        "path:audience": "required string"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/onboarding/draft": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string"
+      }
+    },
+    "POST /api/v1/customer/clients/{clientId}/onboarding/draft": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "header:idempotency-key": "required string",
+        "body:application/json": "required any"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/onboarding/draft/summary": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string"
+      }
+    },
+    "GET /api/v1/customer/clients/{clientId}/onboarding/draft/sections/{section}": {
+      "auth": [
+        "bearer:"
+      ],
+      "success": [
+        "200"
+      ],
+      "inputs": {
+        "path:clientId": "required string",
+        "path:section": "required string"
+      }
+    }
+  }
+}
