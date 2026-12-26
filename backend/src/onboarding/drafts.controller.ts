@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module.js';
 import { bodyRecord, SessionAudience, SessionGuard } from '../auth/auth.http.js';
 import type { SessionRequest } from '../auth/auth.http.js';
 import { commandActor, commandKey, keyHeader } from '../commands.js';
+import { AuditRead } from '../http/audit.js';
 import { objectSchema,timestamp,uuid } from '../http/contract.js';
 import { InfrastructureModule } from '../infrastructure.js';
 import { DraftsService } from './drafts.service.js';
@@ -30,6 +31,19 @@ export class DraftsController {
   }) })
   read(@Req() req: SessionRequest, @Param('clientId',ParseUUIDPipe) id: string) {
     return this.drafts.read(commandActor(req),id.toLowerCase());
+  }
+
+  @Get('summary')
+  @AuditRead('onboarding.draft.summary.read')
+  @ApiOperation({ summary: 'Сводка сохранённых разделов анкеты',
+    description: 'Только действующий представитель клиента на этапе onboarding. Ответы анкеты не возвращаются.' })
+  @ApiOkResponse({ schema: objectSchema({
+    sections: { type: 'array',maxItems: 4,items: objectSchema({
+      section,revision: { type: 'integer',minimum: 0 },savedAt: { ...timestamp,nullable: true },
+    }) },
+  }) })
+  summary(@Req() req: SessionRequest, @Param('clientId',ParseUUIDPipe) id: string) {
+    return this.drafts.summary(commandActor(req),id.toLowerCase());
   }
 
   @Get('sections/:section')

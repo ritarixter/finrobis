@@ -59,6 +59,23 @@ export class DraftsService {
     });
   }
 
+  summary(actor: Actor, clientId: string) {
+    return transaction(this.db,async db => {
+      const { membershipId,kind } = await this.scope(db,actor,clientId);
+      const { rows } = await db.query<{ section: string; revision: number; savedAt: Date | null }>(
+        `SELECT wanted.name AS section,COALESCE(latest.revision,0) AS revision,latest.saved_at AS "savedAt"
+         FROM unnest($3::text[]) WITH ORDINALITY AS wanted(name,position)
+         LEFT JOIN LATERAL (
+           SELECT revision,saved_at FROM onboarding.draft_revisions
+           WHERE client_id=$1 AND membership_id=$2 AND section=wanted.name
+           ORDER BY revision DESC LIMIT 1
+         ) latest ON true
+         ORDER BY wanted.position`, [clientId,membershipId,byKind[kind]],
+      );
+      return { sections: rows };
+    });
+  }
+
   readSection(actor: Actor, clientId: string, name: string) {
     return transaction(this.db,async db => {
       const { membershipId,kind } = await this.scope(db,actor,clientId);
