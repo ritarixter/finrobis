@@ -8,6 +8,8 @@ import { commandActor, lockSession, transaction } from '../commands.js';
 import type { Actor } from '../commands.js';
 import { afterQuery, objectSchema, pageSchema, QueryFields, timestamp, uuid } from '../http/contract.js';
 import { InfrastructureModule, POSTGRES_POOL } from '../infrastructure.js';
+import { ApiPeriod, period } from '../http/period.js';
+import type { Period } from '../http/period.js';
 
 const visible = `
   SELECT i.id,i.template,i.template_version AS "templateVersion",
@@ -30,17 +32,20 @@ const notification = objectSchema({
 export class InboxService {
   constructor(@Inject(POSTGRES_POOL) private readonly db: Pool) {}
 
-  async list(actor: Actor, state?: string, after?: string) {
+  // Visibility first, then state and period, then the page. The cursor is looked up among all
+  // visible notices, so it keeps working after the last notice of a page has been read.
+  async list(actor: Actor, state?: string, after?: string, dates: Period = { start: null, end: null }) {
     if (actor.audience !== 'customer') throw new ForbiddenException();
     if (state !== undefined && state !== 'unread' && state !== 'read') throw new BadRequestException();
     const { rows } = await this.db.query(
       `WITH scoped AS NOT MATERIALIZED (${visible})
        SELECT * FROM scoped
        WHERE ($2::text IS NULL OR ("readAt" IS NULL) = ($2='unread'))
+         AND ($4::timestamptz IS NULL OR "createdAt" >= $4) AND ($5::timestamptz IS NULL OR "createdAt" < $5)
          AND ($3::uuid IS NULL OR ("createdAt",id) < (
            SELECT "createdAt",id FROM scoped WHERE id=$3
          ))
-       ORDER BY "createdAt" DESC,id DESC LIMIT 51`, [actor.userId, state, after],
+       ORDER BY "createdAt" DESC,id DESC LIMIT 51`, [actor.userId, state, after, dates.start, dates.end],
     );
     return { notifications: rows.slice(0,50), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
@@ -92,15 +97,17 @@ export class InboxController {
   constructor(@Inject(InboxService) private readonly inbox: InboxService) {}
 
   @Get()
-  @QueryFields('state','after')
+  @QueryFields('state','after','from','to')
   @ApiQuery(afterQuery)
   @ApiQuery({ name: 'state', enum: ['read','unread'], required: false })
+  @ApiPeriod()
   @ApiOperation({ summary: 'Мои уведомления от новых к старым',
-    description: 'Для document_requested откройте список документов клиента по clientId. Поле reference указывает на номер запроса. Для остальных событий откройте историю безопасности. Получение списка не отмечает его как прочитанный.' })
+    description: 'Для document_requested откройте список документов клиента по clientId. Поле reference указывает на номер запроса. Для остальных событий откройте историю безопасности. Период from–to относится к времени создания уведомления. Для продолжения передавайте те же state, from и to. Получение списка не отмечает его как прочитанный. Счётчик unread-count период не учитывает.' })
   @ApiOkResponse({ schema: pageSchema('notifications', notification) })
   list(@Req() req: SessionRequest, @Query('state') state?: string,
-    @Query('after', new ParseUUIDPipe({ optional: true })) after?: string) {
-    return this.inbox.list(commandActor(req), state, after);
+    @Query('after', new ParseUUIDPipe({ optional: true })) after?: string,
+    @Query('from') from?: string, @Query('to') to?: string) {
+    return this.inbox.list(commandActor(req), state, after, period(from, to));
   }
 
   @Get('unread-count')

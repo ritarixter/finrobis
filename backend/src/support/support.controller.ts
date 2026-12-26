@@ -118,24 +118,27 @@ export class SupportController {
 
   @Get()
   @AuditRead('support.list')
-  @ApiOperation({ summary: 'Обращения клиента по дате создания. Фильтр queue доступен сотрудникам' })
+  @ApiOperation({ summary: 'Обращения клиента по дате создания. Фильтр queue доступен сотрудникам',
+    description: 'operationId оставляет обращения, уже связанные с этой операцией клиента. Сотруднику для фильтра нужно право operation.reference.read, иначе 403. Неизвестная или чужая операция даёт пустой список. Для продолжения передавайте те же фильтры.' })
   @ApiOkResponse(byAudience(customerTickets, staffTickets, customerTicketsExample, staffTicketsExample, true))
   @Header('Cache-Control', 'no-store')
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })
+  @ApiQuery({ name: 'operationId', required: false, schema: uuid, description: 'Номер операции клиента, связанной с обращением' })
   @ApiQuery(afterQuery)
   @ApiPeriod()
   @ApiQuery(orderQuery)
-  @QueryFields('after', 'status', 'queue', 'from', 'to', 'order')
+  @QueryFields('after', 'status', 'queue', 'operationId', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
     @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
     @Query('status') status?: string, @Query('queue') queue?: string, @Query('after', optionalCursor) after?: string,
+    @Query('operationId', optionalCursor) operationId?: string,
   ) {
     return this.support.list(
       commandActor(req), clientId.toLowerCase(), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'),
-      queue === undefined ? undefined : choice(queue, queues, 'queue'), after,
+      queue === undefined ? undefined : choice(queue, queues, 'queue'), after, operationId?.toLowerCase(),
     );
   }
 
