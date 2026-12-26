@@ -98,6 +98,18 @@ export class AgreementsService {
     });
   }
 
+  acceptance(actor: Actor, clientId: string, documentId: string) {
+    return this.scoped(actor, clientId, async (db, membershipId) => {
+      const { rows: [proof] } = await db.query(
+        `SELECT d.id AS "documentId", d.version, d.sha256, a.request_id AS "requestId", a.accepted_at AS "acceptedAt"
+         FROM agreements.documents d JOIN agreements.acceptances a ON a.document_id = d.id
+         WHERE d.membership_id = $1 AND d.id = $2`, [membershipId, documentId],
+      );
+      if (!proof) throw new NotFoundException();
+      return proof;
+    });
+  }
+
   accept(actor: Actor, clientId: string, documentId: string, version: string, hash: string, key: string) {
     return this.scoped(actor, clientId, async (db, membershipId) => {
       await once(db, actor, key, 'agreement.accept', [membershipId, documentId, version, hash], async () => {
