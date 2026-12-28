@@ -50,6 +50,15 @@ export class InboxService {
     return { notifications: rows.slice(0,50), nextCursor: rows.length > 50 ? rows[49].id : null };
   }
 
+  // One notice in the list's shape and under the list's visibility: a document notice needs the
+  // active membership its request was made for. Opening it leaves readAt as it was.
+  async get(actor: Actor, id: string) {
+    if (actor.audience !== 'customer') throw new ForbiddenException();
+    const { rows: [notice] } = await this.db.query(`${visible} AND i.id=$2`, [actor.userId, id]);
+    if (!notice) throw new NotFoundException();
+    return notice;
+  }
+
   // Same visibility as the list, across all pages. Reading the count changes nothing.
   async unreadCount(actor: Actor) {
     if (actor.audience !== 'customer') throw new ForbiddenException();
@@ -118,6 +127,17 @@ export class InboxController {
   @ApiOkResponse({ schema: objectSchema({ unreadCount: { type: 'integer', minimum: 0 } }), example: { unreadCount: 52 } })
   unreadCount(@Req() req: SessionRequest) {
     return this.inbox.unreadCount(commandActor(req));
+  }
+
+  // Declared after unread-count so that the static route is matched first.
+  @Get(':notificationId')
+  @QueryFields()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Одно моё уведомление',
+    description: 'Ответ совпадает с элементом списка. Видимость та же: уведомление о запросе документа доступно только при действующей связи с клиентом, для которой создан запрос. Открытие карточки не отмечает уведомление прочитанным. Чужое или скрытое уведомление даёт 404.' })
+  @ApiOkResponse({ schema: notification })
+  get(@Req() req: SessionRequest, @Param('notificationId', ParseUUIDPipe) id: string) {
+    return this.inbox.get(commandActor(req), id.toLowerCase());
   }
 
   @Post(':notificationId/read')
