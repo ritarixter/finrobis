@@ -4,6 +4,7 @@ import request from 'supertest';
 import { cabinet } from './cabinet-fixture.js';
 
 // R7. GET /customer/notifications/{notificationId}: one notice in the list's shape.
+// R8. GET /customer/notifications?target=document-requests|security-events.
 let f;
 let openapi;
 
@@ -103,3 +104,63 @@ it('opens one visible notice without marking it read, and hides a document notic
   expect((await list(owner).expect(200)).body.notifications.map(n => n.id)).not.toContain(documentNotice.id);
   expect((await card(owner, securityNotice.id).expect(200)).body).toEqual(read.body);
 }, 30000);
+
+it('filters by target across pages, with state and period, while the counter ignores the filter', async () => {
+  const clientId = await f.client('individual');
+  const owner = await f.account(clientId);
+  const compliance = await f.account(clientId, 'compliance.standard');
+  await securityNotices(owner.id, 52, '2026-12-20T12:00:00Z');
+  // Three document notices placed between the security ones.
+  for (const category of ['identity', 'address', 'tax']) await requestDocument(compliance, clientId, owner.membership.id, category);
+  await f.db.query(
+    `WITH ordered AS (SELECT id, row_number() OVER (ORDER BY created_at, id) AS k
+                      FROM notifications.inbox WHERE user_id=$1 AND document_request_id IS NOT NULL)
+     UPDATE notifications.inbox i SET created_at = '2026-12-20T11:40:30Z'::timestamptz - o.k * interval '10 minutes'
+     FROM ordered o WHERE i.id = o.id`, [owner.id],
+  );
+  expect(await count(owner)).toBe(55);
+
+  const all = (await walk(owner, {})).flat();
+  expect(all).toHaveLength(55);
+  const security = all.filter(n => n.target === 'security-events');
+  const documents = all.filter(n => n.target === 'document-requests');
+  expect(security).toHaveLength(52);
+
+  // 52 security notices: pages of 50 and 2, newest first, nothing of the other kind.
+  const pages = await walk(owner, { target: 'security-events' });
+  expect(pages.map(p => p.length)).toEqual([50, 2]);
+  expect(pages.flat()).toEqual(security);
+  const docs = await walk(owner, { target: 'document-requests' });
+  expect(docs).toEqual([documents]);
+  expect(docs[0]).toHaveLength(3);
+
+  // Read the last notice of the first page, then continue from it: no notice is skipped.
+  const last = pages[0][49];
+  await owner.post(`customer/notifications/${last.id}/read`).expect(200);
+  expect(await count(owner)).toBe(54);
+  const next = await list(owner, { target: 'security-events', after: last.id }).expect(200);
+  expect(next.body).toEqual({ notifications: pages[1], nextCursor: null });
+  const unread = await walk(owner, { target: 'security-events', state: 'unread' });
+  expect(unread.map(p => p.length)).toEqual([50, 1]);
+  expect(unread.flat().map(n => n.id)).toEqual(security.filter(n => n.id !== last.id).map(n => n.id));
+  const afterRead = await list(owner, { target: 'security-events', state: 'unread', after: last.id }).expect(200);
+  expect(afterRead.body.notifications.map(n => n.id)).toEqual(pages[1].map(n => n.id));
+  expect((await list(owner, { target: 'security-events', state: 'read' }).expect(200)).body.notifications.map(n => n.id)).toEqual([last.id]);
+  expect((await list(owner, { target: 'document-requests', state: 'read' }).expect(200)).body).toEqual({ notifications: [], nextCursor: null });
+
+  // Period combines with the target.
+  const window = { from: '2026-12-20T11:00:00Z', to: '2026-12-20T11:30:00Z' };
+  const inWindow = n => n.createdAt >= '2026-12-20T11:00:00.000Z' && n.createdAt < '2026-12-20T11:30:00.000Z';
+  expect((await list(owner, { target: 'document-requests', ...window }).expect(200)).body.notifications)
+    .toEqual(documents.filter(inWindow));
+  expect((await list(owner, { target: 'security-events', ...window }).expect(200)).body.notifications.map(n => n.id))
+    .toEqual(security.filter(inWindow).map(n => n.id));
+  expect(documents.filter(inWindow)).toHaveLength(2);
+
+  // Unknown values give 400; the counter does not accept a filter.
+  for (const target of ['documents', 'Security-events', '']) await list(owner, { target }).expect(400);
+  await owner.get('customer/notifications/unread-count').query({ target: 'security-events' }).expect(400);
+  expect(await count(owner)).toBe(54);
+  const param = openapi.paths['/api/v1/customer/notifications'].get.parameters.find(p => p.name === 'target');
+  expect(param).toMatchObject({ in: 'query', required: false, schema: { enum: ['document-requests', 'security-events'] } });
+}, 60000);
