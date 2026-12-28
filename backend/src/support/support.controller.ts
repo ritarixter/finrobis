@@ -125,20 +125,22 @@ export class SupportController {
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })
   @ApiQuery({ name: 'operationId', required: false, schema: uuid, description: 'Номер операции клиента, связанной с обращением' })
+  @ApiQuery({ name: 'category', enum: categories, required: false })
   @ApiQuery(afterQuery)
   @ApiPeriod()
   @ApiQuery(orderQuery)
-  @QueryFields('after', 'status', 'queue', 'operationId', 'from', 'to', 'order')
+  @QueryFields('after', 'status', 'queue', 'operationId', 'category', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
     @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
     @Query('status') status?: string, @Query('queue') queue?: string, @Query('after', optionalCursor) after?: string,
-    @Query('operationId', optionalCursor) operationId?: string,
+    @Query('operationId', optionalCursor) operationId?: string, @Query('category') category?: string,
   ) {
     return this.support.list(
       commandActor(req), clientId.toLowerCase(), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'),
       queue === undefined ? undefined : choice(queue, queues, 'queue'), after, operationId?.toLowerCase(),
+      category === undefined ? undefined : choice(category, categories, 'category'),
     );
   }
 
@@ -273,18 +275,20 @@ export class SupportQueueController {
   @Header('Cache-Control', 'no-store')
   @ApiParam({ name: 'queue', enum: queues })
   @ApiQuery({ name: 'status', enum: statuses, required: false })
+  @ApiQuery({ name: 'category', enum: categories, required: false })
   @ApiQuery(afterQuery)
   @ApiPeriod()
   @ApiQuery(orderQuery)
-  @QueryFields('after', 'status', 'from', 'to', 'order')
+  @QueryFields('after', 'status', 'category', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('queue') queue: string,
     @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
-    @Query('status') status?: string, @Query('after', optionalCursor) after?: string,
+    @Query('status') status?: string, @Query('after', optionalCursor) after?: string, @Query('category') category?: string,
   ) {
     return this.support.listQueue(
       req.session, choice(queue, queues, 'queue'), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'), after,
+      category === undefined ? undefined : choice(category, categories, 'category'),
     );
   }
 }

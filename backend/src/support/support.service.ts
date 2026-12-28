@@ -12,7 +12,7 @@ export const categories = ['account', 'payments', 'trading', 'other'] as const;
 export const queues = ['support', 'operations', 'compliance', 'finance'] as const;
 export const statuses = ['open', 'awaiting_customer', 'awaiting_staff', 'escalated', 'resolved', 'closed'] as const;
 
-type Category = (typeof categories)[number];
+export type Category = (typeof categories)[number];
 type Queue = (typeof queues)[number];
 type Status = (typeof statuses)[number];
 
@@ -158,7 +158,7 @@ export class SupportService {
   // never looked up, so an unknown operation and another client's operation both give an empty page.
   async list(
     session: Actor, clientId: string, dates: Period, order: 'oldest' | 'newest',
-    status?: Status, queue?: Queue, after?: string, operationId?: string,
+    status?: Status, queue?: Queue, after?: string, operationId?: string, category?: Category,
   ) {
     return transaction(this.postgres, async db => {
       await lockSession(db, session);
@@ -172,13 +172,14 @@ export class SupportService {
            AND ($5::text IS NULL OR queue = $5)
            AND ($7::timestamptz IS NULL OR created_at >= $7) AND ($8::timestamptz IS NULL OR created_at < $8)
            AND ($9::uuid IS NULL OR operation_id = $9)
+           AND ($10::text IS NULL OR category = $10)
            AND ($6::uuid IS NULL OR (created_at, id) ${order === 'newest' ? '<' : '>'} (
              SELECT created_at, id FROM support.tickets WHERE client_id = $1 AND id = $6
                AND ($2 OR queue = ANY($3::text[]))
            ))
          ORDER BY ${order === 'newest' ? 'created_at DESC, id DESC' : 'created_at, id'} LIMIT 51`,
         [clientId, scope.customer || scope.queues.includes('support'), scope.queues, status, queue, after,
-          dates.start, dates.end, operationId],
+          dates.start, dates.end, operationId, category],
       );
       return {
         tickets: rows.slice(0, 50).map((row) => visibleTicket(row, scope.customer)),
@@ -187,7 +188,9 @@ export class SupportService {
     });
   }
 
-  async listQueue(session: Session, queue: Queue, dates: Period, order: 'oldest' | 'newest', status?: Status, after?: string) {
+  async listQueue(
+    session: Session, queue: Queue, dates: Period, order: 'oldest' | 'newest', status?: Status, after?: string, category?: Category,
+  ) {
     if (session.audience !== 'staff') throw new ForbiddenException();
     const sort = order === 'newest' ? '"createdAt" DESC, id DESC' : '"createdAt", id';
     const { rows: [page] } = await this.postgres.query<{ allowed: boolean; tickets: Ticket[] }>(
@@ -201,13 +204,14 @@ export class SupportService {
        ), selected AS (
          SELECT * FROM scoped
          WHERE ($4::text IS NULL OR status = $4)
+           AND ($8::text IS NULL OR category = $8)
            AND ($6::timestamptz IS NULL OR "createdAt" >= $6) AND ($7::timestamptz IS NULL OR "createdAt" < $7)
            AND ($5::uuid IS NULL OR ("createdAt", id) ${order === 'newest' ? '<' : '>'} (SELECT "createdAt", id FROM scoped WHERE id = $5))
          ORDER BY ${sort} LIMIT 51
        )
        SELECT EXISTS (SELECT 1 FROM permitted) AS allowed,
          COALESCE((SELECT json_agg(selected ORDER BY ${sort}) FROM selected), '[]') AS tickets`,
-      [session.userId, `support.queue.${queue}`, queue, status, after, dates.start, dates.end],
+      [session.userId, `support.queue.${queue}`, queue, status, after, dates.start, dates.end, category],
     );
     if (!page?.allowed) throw new ForbiddenException();
     return {
