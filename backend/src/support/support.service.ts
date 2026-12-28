@@ -220,6 +220,30 @@ export class SupportService {
     };
   }
 
+  // Same access area as listQueue: the queue's tickets of clients where the user holds a live
+  // support.queue.{queue} grant. DISTINCT keeps repeated grants from doubling the counts.
+  async queueSummary(session: Session, queue: Queue, dates: Period) {
+    if (session.audience !== 'staff') throw new ForbiddenException();
+    const { rows: [summary] } = await this.postgres.query<{ allowed: boolean; counts: Record<string, number> }>(
+      `WITH permitted AS MATERIALIZED (
+         SELECT DISTINCT g.client_id FROM auth.staff_profile_grants AS g
+         JOIN auth.staff_profile_permissions AS p ON p.profile_code = g.profile_code
+         WHERE g.user_id = $1 AND g.revoked_at IS NULL AND p.permission = $2
+       ), counted AS (
+         SELECT status, count(*)::int AS n FROM support.tickets
+         WHERE queue = $3 AND client_id IN (SELECT client_id FROM permitted)
+           AND ($4::timestamptz IS NULL OR created_at >= $4) AND ($5::timestamptz IS NULL OR created_at < $5)
+         GROUP BY status
+       )
+       SELECT EXISTS (SELECT 1 FROM permitted) AS allowed,
+         COALESCE((SELECT json_object_agg(status, n) FROM counted), '{}') AS counts`,
+      [session.userId, `support.queue.${queue}`, queue, dates.start, dates.end],
+    );
+    if (!summary?.allowed) throw new ForbiddenException();
+    const byStatus = Object.fromEntries(statuses.map((status) => [status, summary.counts[status] ?? 0])) as Record<Status, number>;
+    return { total: Object.values(byStatus).reduce((sum, n) => sum + n, 0), byStatus };
+  }
+
   async view(session: Actor, clientId: string, ticketId: string, after?: string) {
     return transaction(this.postgres, async db => {
       await lockSession(db, session);

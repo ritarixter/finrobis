@@ -66,6 +66,11 @@ export const staffView = view('Staff', staffTicketFields, staffActivityFields,
   'Ответ для audience=staff. Заметки видны только сотрудникам с доступом к очереди, где их оставили.');
 export const customerTickets = { ...pageSchema('tickets', customerView.ticket), title: 'CustomerTicketPage' };
 export const staffTickets = { ...pageSchema('tickets', staffView.ticket), title: 'StaffTicketPage' };
+const queueSummary = { ...objectSchema({
+  total: { type: 'integer', minimum: 0, description: 'Сумма по всем статусам' },
+  byStatus: objectSchema(Object.fromEntries(statuses.map((status) => [status, { type: 'integer', minimum: 0 }]))),
+}), title: 'SupportQueueSummary' };
+const zeroStatuses = Object.fromEntries(statuses.map((status) => [status, 0]));
 
 function byAudience(customer: SchemaObject, staff: SchemaObject, customerExample: unknown, staffExample: unknown, allowOverlap = false) {
   return {
@@ -267,6 +272,22 @@ export class SupportReceiptController {
 @Controller('support/staff/queues')
 export class SupportQueueController {
   constructor(@Inject(SupportService) private readonly support: SupportService) {}
+
+  @Get(':queue/tickets/summary')
+  @AuditRead('support.queue.summary')
+  @ApiOperation({ summary: 'Сколько обращений очереди на каждом этапе',
+    description: 'Считаются все обращения выбранной очереди у клиентов, где у сотрудника действует право support.queue.{queue}. В ответе все шесть статусов, включая нулевые. Период from–to относится к дате создания. Тексты, имена и номера операций не возвращаются.' })
+  @ApiOkResponse({ schema: queueSummary, examples: {
+    filled: { summary: 'Есть обращения', value: { total: 52, byStatus: { ...zeroStatuses, open: 30, awaiting_customer: 12, awaiting_staff: 6, escalated: 1, resolved: 2, closed: 1 } } },
+    empty: { summary: 'Пустая очередь', value: { total: 0, byStatus: zeroStatuses } },
+  } } as ApiResponseNoStatusOptions)
+  @Header('Cache-Control', 'no-store')
+  @ApiParam({ name: 'queue', enum: queues })
+  @ApiPeriod()
+  @QueryFields('from', 'to')
+  summary(@Req() req: SessionRequest, @Param('queue') queue: string, @Query('from') from?: string, @Query('to') to?: string) {
+    return this.support.queueSummary(req.session, choice(queue, queues, 'queue'), period(from, to));
+  }
 
   @Get(':queue/tickets')
   @AuditRead('support.queue')
