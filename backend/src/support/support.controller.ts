@@ -52,6 +52,7 @@ function view(title: string, ticketKeys: readonly (typeof staffTicketFields)[num
   if (title === 'Customer') activity.kind = { type: 'string', enum: ['created', 'reply'] };
   return {
     ticket: { ...objectSchema(ticket), title: `${title}Ticket`, description },
+    activity: { ...objectSchema(activity), title: `${title}TicketActivity`, description },
     details: { ...objectSchema({
       ticket: objectSchema({ ...ticket, operation: objectSchema(operationProperties) }, ['operation']),
       activity: { type: 'array', maxItems: 50, items: objectSchema(activity) },
@@ -161,6 +162,20 @@ export class SupportController {
     @Param('ticketId', ParseUUIDPipe) ticketId: string, @Query('after', optionalCursor) after?: string,
   ) {
     return this.support.view(commandActor(req), clientId.toLowerCase(), ticketId.toLowerCase(), after);
+  }
+
+  @Get(':ticketId/activity/:activityId')
+  @AuditRead('support.activity.read')
+  @ApiOperation({ summary: 'Одна запись истории обращения',
+    description: 'Запись в том же виде, что в истории обращения. Действуют те же правила: клиенту видны только создание и публичные ответы, сотруднику — заметки своих очередей, а связь с операцией только с правом operation.reference.read. Скрытая запись и запись другого обращения дают одинаковый 404.' })
+  @ApiOkResponse(byAudience(customerView.activity, staffView.activity, customerTicketExample.activity[1], staffTicketExample.activity[2]))
+  @Header('Cache-Control', 'no-store')
+  @QueryFields()
+  activity(
+    @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
+    @Param('ticketId', ParseUUIDPipe) ticketId: string, @Param('activityId', ParseUUIDPipe) activityId: string,
+  ) {
+    return this.support.activity(commandActor(req), clientId.toLowerCase(), ticketId.toLowerCase(), activityId.toLowerCase());
   }
 
   @Post()

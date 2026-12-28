@@ -111,6 +111,16 @@ function visibleTicket(ticket: Ticket, customer: boolean): CustomerTicket | Staf
   return customer ? customerTicket(ticket) : staffTicket(ticket);
 }
 
+// Timeline entries the caller may see, shared by the ticket view and the single-entry read.
+// $1 ticket, $2 customer, $3 staff queues, $4 operation.reference.read.
+const visibleActivity = (ticket: string, customer: string, queues: string, canViewOperation: string) => `
+  SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue", created_at AS "createdAt"
+  FROM support.activity WHERE ticket_id = ${ticket} AND (
+    (${customer} AND kind IN ('created', 'reply')) OR
+    (NOT ${customer} AND (note_queue IS NULL OR note_queue = ANY(${queues}::text[]))
+      AND (kind <> 'operation_linked' OR ${canViewOperation}))
+  )`;
+
 @Injectable()
 export class SupportService {
   constructor(
@@ -253,15 +263,7 @@ export class SupportService {
         ? await this.operations.findForClient(clientId, ticket.operationId, db)
         : null;
       const { rows } = await db.query<Activity>(
-        `WITH visible AS NOT MATERIALIZED (
-           SELECT id, audience, actor_id AS "actorId", kind, body, detail, note_queue AS "noteQueue",
-                  created_at AS "createdAt"
-           FROM support.activity WHERE ticket_id = $1 AND (
-             ($2 AND kind IN ('created', 'reply')) OR
-             (NOT $2 AND (note_queue IS NULL OR note_queue = ANY($3::text[]))
-               AND (kind <> 'operation_linked' OR $5))
-           )
-         )
+        `WITH visible AS NOT MATERIALIZED (${visibleActivity('$1', '$2', '$3', '$5')})
          SELECT * FROM visible WHERE ($4::uuid IS NULL OR ("createdAt", id) > (
            SELECT "createdAt", id FROM visible WHERE id = $4
          )) ORDER BY "createdAt", id LIMIT 51`,
@@ -276,6 +278,23 @@ export class SupportService {
         activity: page.map(scope.customer ? customerActivity : staffActivity),
         nextCursor: rows.length > 50 ? page[49]!.id : null,
       };
+    });
+  }
+
+  // One timeline entry under the view's rules: the client, the ticket and its queue are checked
+  // first, then the entry must be visible in that ticket. A hidden entry and an entry of another
+  // ticket give the same 404.
+  async activity(session: Actor, clientId: string, ticketId: string, activityId: string) {
+    return transaction(this.postgres, async db => {
+      await lockSession(db, session);
+      const scope = await this.scope(db, session, clientId, true);
+      await this.ticket(db, clientId, ticketId, scope);
+      const { rows: [entry] } = await db.query<Activity>(
+        `${visibleActivity('$1', '$2', '$3', '$4')} AND id = $5`,
+        [ticketId, scope.customer, scope.queues, scope.canViewOperation, activityId],
+      );
+      if (!entry) throw new NotFoundException('Activity not found');
+      return scope.customer ? customerActivity(entry) : staffActivity(entry);
     });
   }
 
