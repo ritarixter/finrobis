@@ -88,11 +88,13 @@ Remove-Variable authKey
 
 | Маршрут после `/api/v1` | Контракт |
 |---|---|
-| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтры `status`, `operationId` (обращения, связанные с операцией; сотруднику нужно `operation.reference.read`), для staff также `queue`. Продолжение страницы через `after` |
+| `GET /support/{audience}/clients/{clientId}/tickets` | Обращения клиента. Фильтры `status`, `category` (`account`, `payments`, `trading`, `other`), `operationId` (обращения, связанные с операцией; сотруднику нужно `operation.reference.read`), для staff также `queue`. Продолжение страницы через `after` |
 | `POST /support/{audience}/clients/{clientId}/tickets` | Создание обращения. Поля `category`, `subject`, `message` и необязательный `operationId` |
 | `GET /support/{audience}/clients/{clientId}/tickets/{ticketId}` | Обращение и доступная хронология. Продолжение хронологии через `after` |
+| `GET /support/{audience}/clients/{clientId}/tickets/{ticketId}/activity/{activityId}` | Одна запись хронологии в том же виде и по тем же правилам видимости. Скрытая запись и запись другого обращения дают одинаковый 404 |
 | `POST /support/{audience}/clients/{clientId}/tickets/{ticketId}/{action}` | `reply` и `note` принимают `message`. `status` и `escalate` принимают `version`, `reason` и соответственно `status` или `queue`. `link-operation` принимает `operationId` |
-| `GET /support/staff/queues/{queue}/tickets` | Общая очередь в пределах назначенных сотруднику клиентов, от старых обращений к новым. Фильтр `status` и пагинация через `after` |
+| `GET /support/staff/queues/{queue}/tickets` | Общая очередь в пределах назначенных сотруднику клиентов, от старых обращений к новым. Фильтры `status`, `category` и пагинация через `after` |
+| `GET /support/staff/queues/{queue}/tickets/summary` | Число обращений очереди по всем шести статусам, включая нулевые, и `total`. Та же область доступа, что у очереди; период `from`–`to` по дате создания. Без текстов, имён и номеров операций |
 
 Для записи нужен заголовок `Idempotency-Key` длиной 16–128 символов, например UUID. При повторе той же команды возвращается исходная квитанция с `ticketId` и `activityId`. Другие параметры с тем же ключом или устаревшая версия при смене статуса и эскалации дают `409`. Версия хранится в представлении staff. Ответ клиента переводит обращение из `awaiting_customer` в `awaiting_staff`. Связь можно установить при создании обращения или один раз добавить к открытому обращению. API принимает только зарегистрированную операцию того же Client. В деталях обращения клиент и сотрудник с `operation.reference.read` видят ссылку, тип и время регистрации. В staff назначение также должно относиться к этому Client. Клиентский API не выдаёт суммы, статусы расчёта или ссылки провайдера в составе этой записи.
 
@@ -112,8 +114,9 @@ Remove-Variable authKey
 | `GET /auth/{audience}/sessions`, `POST /auth/{audience}/sessions/{sessionId}/revoke` | Активные входы и завершение другого сеанса |
 | `GET /auth/{audience}/security-events` | Личная история по времени события. Параметры `from` и `to` необязательны. Передавайте `after` с прежними границами. |
 | `GET /auth/{audience}/security-events/{eventId}` | Одно своё событие в том же формате, что в списке. Для чужой или отсутствующей записи возвращается 404. |
-| `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Фильтры `state` и период `from`–`to` по времени создания (UTC, конец не включается). Почта не подключена |
-| `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке, без учёта периода. Ничего не отмечает прочитанным |
+| `GET /customer/notifications`, `POST /customer/notifications/{notificationId}/read` | События безопасности и запросы документов в кабинете и время первого прочтения. Фильтры `state`, `target` (`document-requests` или `security-events`) и период `from`–`to` по времени создания (UTC, конец не включается). Почта не подключена |
+| `GET /customer/notifications/{notificationId}` | Одно уведомление в формате элемента списка, с теми же правилами видимости. Не отмечает прочитанным. Чужое или скрытое — 404 |
+| `GET /customer/notifications/unread-count` | Точное число непрочитанных уведомлений на всех страницах, `{"unreadCount": 52}`. Те же правила видимости, что в списке, без учёта периода и `target`. Ничего не отмечает прочитанным |
 | `GET /customer/clients/{clientId}/agreements` | Версии условий физлица. Добавьте `/{documentId}` для чтения текста |
 | `POST /customer/clients/{clientId}/agreements/{documentId}/accept` | После согласия передайте `accepted: true`, точные `version` и `sha256` показанного документа |
 
