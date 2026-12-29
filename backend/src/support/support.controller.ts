@@ -52,6 +52,7 @@ function view(title: string, ticketKeys: readonly (typeof staffTicketFields)[num
   if (title === 'Customer') activity.kind = { type: 'string', enum: ['created', 'reply'] };
   return {
     ticket: { ...objectSchema(ticket), title: `${title}Ticket`, description },
+    activity: { ...objectSchema(activity), title: `${title}TicketActivity`, description },
     details: { ...objectSchema({
       ticket: objectSchema({ ...ticket, operation: objectSchema(operationProperties) }, ['operation']),
       activity: { type: 'array', maxItems: 50, items: objectSchema(activity) },
@@ -66,6 +67,11 @@ export const staffView = view('Staff', staffTicketFields, staffActivityFields,
   'Ответ для audience=staff. Заметки видны только сотрудникам с доступом к очереди, где их оставили.');
 export const customerTickets = { ...pageSchema('tickets', customerView.ticket), title: 'CustomerTicketPage' };
 export const staffTickets = { ...pageSchema('tickets', staffView.ticket), title: 'StaffTicketPage' };
+const queueSummary = { ...objectSchema({
+  total: { type: 'integer', minimum: 0, description: 'Сумма по всем статусам' },
+  byStatus: objectSchema(Object.fromEntries(statuses.map((status) => [status, { type: 'integer', minimum: 0 }]))),
+}), title: 'SupportQueueSummary' };
+const zeroStatuses = Object.fromEntries(statuses.map((status) => [status, 0]));
 
 function byAudience(customer: SchemaObject, staff: SchemaObject, customerExample: unknown, staffExample: unknown, allowOverlap = false) {
   return {
@@ -125,20 +131,22 @@ export class SupportController {
   @ApiQuery({ name: 'status', enum: statuses, required: false })
   @ApiQuery({ name: 'queue', enum: queues, required: false })
   @ApiQuery({ name: 'operationId', required: false, schema: uuid, description: 'Номер операции клиента, связанной с обращением' })
+  @ApiQuery({ name: 'category', enum: categories, required: false })
   @ApiQuery(afterQuery)
   @ApiPeriod()
   @ApiQuery(orderQuery)
-  @QueryFields('after', 'status', 'queue', 'operationId', 'from', 'to', 'order')
+  @QueryFields('after', 'status', 'queue', 'operationId', 'category', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
     @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
     @Query('status') status?: string, @Query('queue') queue?: string, @Query('after', optionalCursor) after?: string,
-    @Query('operationId', optionalCursor) operationId?: string,
+    @Query('operationId', optionalCursor) operationId?: string, @Query('category') category?: string,
   ) {
     return this.support.list(
       commandActor(req), clientId.toLowerCase(), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'),
       queue === undefined ? undefined : choice(queue, queues, 'queue'), after, operationId?.toLowerCase(),
+      category === undefined ? undefined : choice(category, categories, 'category'),
     );
   }
 
@@ -154,6 +162,20 @@ export class SupportController {
     @Param('ticketId', ParseUUIDPipe) ticketId: string, @Query('after', optionalCursor) after?: string,
   ) {
     return this.support.view(commandActor(req), clientId.toLowerCase(), ticketId.toLowerCase(), after);
+  }
+
+  @Get(':ticketId/activity/:activityId')
+  @AuditRead('support.activity.read')
+  @ApiOperation({ summary: 'Одна запись истории обращения',
+    description: 'Запись в том же виде, что в истории обращения. Действуют те же правила: клиенту видны только создание и публичные ответы, сотруднику — заметки своих очередей, а связь с операцией только с правом operation.reference.read. Скрытая запись и запись другого обращения дают одинаковый 404.' })
+  @ApiOkResponse(byAudience(customerView.activity, staffView.activity, customerTicketExample.activity[1], staffTicketExample.activity[2]))
+  @Header('Cache-Control', 'no-store')
+  @QueryFields()
+  activity(
+    @Req() req: SessionRequest, @Param('clientId', ParseUUIDPipe) clientId: string,
+    @Param('ticketId', ParseUUIDPipe) ticketId: string, @Param('activityId', ParseUUIDPipe) activityId: string,
+  ) {
+    return this.support.activity(commandActor(req), clientId.toLowerCase(), ticketId.toLowerCase(), activityId.toLowerCase());
   }
 
   @Post()
@@ -266,6 +288,22 @@ export class SupportReceiptController {
 export class SupportQueueController {
   constructor(@Inject(SupportService) private readonly support: SupportService) {}
 
+  @Get(':queue/tickets/summary')
+  @AuditRead('support.queue.summary')
+  @ApiOperation({ summary: 'Сколько обращений очереди на каждом этапе',
+    description: 'Считаются все обращения выбранной очереди у клиентов, где у сотрудника действует право support.queue.{queue}. В ответе все шесть статусов, включая нулевые. Период from–to относится к дате создания. Тексты, имена и номера операций не возвращаются.' })
+  @ApiOkResponse({ schema: queueSummary, examples: {
+    filled: { summary: 'Есть обращения', value: { total: 52, byStatus: { ...zeroStatuses, open: 30, awaiting_customer: 12, awaiting_staff: 6, escalated: 1, resolved: 2, closed: 1 } } },
+    empty: { summary: 'Пустая очередь', value: { total: 0, byStatus: zeroStatuses } },
+  } } as ApiResponseNoStatusOptions)
+  @Header('Cache-Control', 'no-store')
+  @ApiParam({ name: 'queue', enum: queues })
+  @ApiPeriod()
+  @QueryFields('from', 'to')
+  summary(@Req() req: SessionRequest, @Param('queue') queue: string, @Query('from') from?: string, @Query('to') to?: string) {
+    return this.support.queueSummary(req.session, choice(queue, queues, 'queue'), period(from, to));
+  }
+
   @Get(':queue/tickets')
   @AuditRead('support.queue')
   @ApiOperation({ summary: 'Общая очередь доступных сотруднику обращений по дате создания' })
@@ -273,18 +311,20 @@ export class SupportQueueController {
   @Header('Cache-Control', 'no-store')
   @ApiParam({ name: 'queue', enum: queues })
   @ApiQuery({ name: 'status', enum: statuses, required: false })
+  @ApiQuery({ name: 'category', enum: categories, required: false })
   @ApiQuery(afterQuery)
   @ApiPeriod()
   @ApiQuery(orderQuery)
-  @QueryFields('after', 'status', 'from', 'to', 'order')
+  @QueryFields('after', 'status', 'category', 'from', 'to', 'order')
   list(
     @Req() req: SessionRequest, @Param('queue') queue: string,
     @Query('from') from?: string, @Query('to') to?: string, @Query('order') order?: string,
-    @Query('status') status?: string, @Query('after', optionalCursor) after?: string,
+    @Query('status') status?: string, @Query('after', optionalCursor) after?: string, @Query('category') category?: string,
   ) {
     return this.support.listQueue(
       req.session, choice(queue, queues, 'queue'), period(from, to), choice(order ?? 'oldest', ['oldest','newest'], 'order'),
       status === undefined ? undefined : choice(status, statuses, 'status'), after,
+      category === undefined ? undefined : choice(category, categories, 'category'),
     );
   }
 }
